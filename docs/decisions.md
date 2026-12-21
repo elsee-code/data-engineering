@@ -80,8 +80,9 @@ Le plus récent en haut.
     réduit tout de suite aux pages de l'annuaire et des fiches, et fait tous les comptages en un
     seul `GROUP BY` : 8 étapes, 7 s de calcul cumulé, environ 2 s d'attente sur 60 jours et
     1,3 s sur 28 jours. Résultats identiques ligne à ligne sur cinq périodes (28 j, 60 j, 7 j,
-    1 jour, période sans données). **Fonction BigQuery à remplacer, en attente de l'accord
-    d'Eglantine** (le dépôt contient déjà la nouvelle version).
+    1 jour, période sans données). Fonction BigQuery remplacée avec l'accord d'Eglantine :
+    mêmes résultats que l'ancienne version sur 28 et 60 jours (inutile de vider le cache de la
+    page).
 
   Données : clics externes = événement GA4 `click` avec `outbound = true` (mesure
   améliorée, déjà active) ; noms des partenaires tirés du titre des pages. Fonction de table
