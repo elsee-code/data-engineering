@@ -54,12 +54,17 @@ Le plus récent en haut.
   comme celle du tunnel, avec les 10 fiches les plus vues, l'utilisation des filtres et une
   recherche par partenaire (vues de la fiche, clics vers des liens externes). Choix
   d'Eglantine :
-  - **top 10 par rubrique** de fiche (praticiens, marques, programmes, annuaire du sport,
-    salles de sport), au choix sur la page ;
+  - **top 10 par rubrique** de fiche, d'après l'adresse (praticiens, marques, programmes,
+    annuaire du sport, salles de sport), au choix sur la page. Les 8 types de l'annuaire ne
+    sont pas dans GA4 (il faudrait lire le type de chaque partenaire dans Algolia) : Eglantine
+    garde les 5 rubriques ;
   - **filtres `type=` et `specialities=`, valeur par valeur** : l'onglet Marques compte pour
     ses quatre catégories ;
-  - **une utilisation = un ajout du filtre** par rapport à la page de l'annuaire vue juste
-    avant dans la visite (pas chaque page vue avec le filtre), avec le nombre de personnes ;
+  - **une utilisation** : chaque valeur présente, chaque fois que la combinaison de filtres
+    change par rapport à la page de l'annuaire vue juste avant dans la visite (pas chaque page
+    vue avec le filtre), avec le nombre de personnes. Précision d'Eglantine : Soins &
+    protections déjà coché puis ajout de Cosmétiques = une utilisation de chacun (et non
+    seulement de Cosmétiques, comme dans la première version) ;
   - **nouvelle page Apps Script**, séparée de celle du tunnel.
 
   - **`type=` : seulement les 8 types de l'annuaire** ; « Applications et programme »
@@ -69,8 +74,8 @@ Le plus récent en haut.
   améliorée, déjà active) ; noms des partenaires tirés du titre des pages. Fonction de table
   `elsee_funnel.annuaire` écrite et testée en simple requête (lecture seule) : 7 s et 200 Mo
   lus sur 60 jours. Règles : [`regles_annuaire.md`](regles_annuaire.md). Le 23 nov. – 20
-  déc. : 3 719 vues de fiches (1 166 personnes), 761 clics externes (317 personnes), 3 649
-  utilisations de filtres (787 personnes).
+  déc. : 3 719 vues de fiches (1 166 personnes), 761 clics externes (317 personnes), 5 208
+  utilisations de filtres (786 personnes).
 
 ### 8 octobre 2026
 

@@ -110,13 +110,15 @@ etats AS (
              FROM jetons GROUP BY 1, 2, 3) j
     ON a.user_pseudo_id = j.user_pseudo_id AND IFNULL(a.session, -1) = j.s AND a.rang = j.rang
 ),
--- Une utilisation = un filtre présent sur une page de l'annuaire et absent de la page de l'annuaire
--- vue juste avant dans la même visite.
+-- Une utilisation = chaque valeur présente sur une page de l'annuaire dont la combinaison de filtres
+-- (type et specialities) diffère de celle de la page de l'annuaire vue juste avant dans la même visite.
 ajouts AS (
   SELECT e.jour, e.user_pseudo_id, SPLIT(f, '\t')[OFFSET(0)] AS cle, SPLIT(f, '\t')[OFFSET(1)] AS valeur
-  FROM (SELECT *, LAG(filtres) OVER (PARTITION BY user_pseudo_id, session ORDER BY rang) AS avant FROM etats) e,
+  FROM (SELECT *, LAG(combinaison) OVER (PARTITION BY user_pseudo_id, session ORDER BY rang) AS avant
+        FROM (SELECT *, ARRAY_TO_STRING(ARRAY(SELECT x FROM UNNEST(filtres) AS x ORDER BY x), '\n') AS combinaison
+              FROM etats)) e,
     UNNEST(e.filtres) AS f
-  WHERE f NOT IN UNNEST(IFNULL(e.avant, []))
+  WHERE e.combinaison != IFNULL(e.avant, '')
 )
 SELECT 'fiche' AS genre, f.rubrique AS categorie, f.chemin AS cle,
   COALESCE(NULLIF(TRIM(CASE f.rubrique
