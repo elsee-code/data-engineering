@@ -19,7 +19,7 @@ const FUSEAU = 'Europe/Paris';
 const DUREE_CACHE_ETAT = 15 * 60; // secondes
 const DUREE_CACHE_ANNUAIRE = 6 * 60 * 60; // le maximum permis par CacheService
 const PERIODE_MAX_JOURS = 400;
-const VERSION_CALCUL = '1'; // à changer quand la fonction BigQuery change : vide le cache
+const VERSION_CALCUL = '2'; // à changer quand la fonction BigQuery change : vide le cache
 
 /** Page d'accueil de l'application web. */
 function doGet() {
@@ -67,7 +67,9 @@ function etatDonnees_() {
  * Chiffres de l'annuaire du jour debut au jour fin (inclus), au format AAAA-MM-JJ.
  * fiches  : [rubrique, chemin, nom, vues, personnes, clics, personnes_clic]
  * liens   : [chemin, domaine, clics, personnes_clic]
- * filtres : [type|specialities, valeur, utilisations, personnes]
+ * filtres : [paramètre (type, specialities, jobs, prestations, new, remote, athome, network,
+ *            reimbursment_percentage), valeur, utilisations, personnes,
+ *            utilisations choisies sur la page, personnes correspondantes]
  * totaux  : [categorie, jour (null = toute la période), vues, personnes, clics, personnes_clic]
  */
 function lireAnnuaire(debut, fin) {
@@ -90,7 +92,7 @@ function lireAnnuaire(debut, fin) {
       calculeLe: new Date().toISOString(),
       fiches: de('fiche').map((l) => [l[1], l[2], l[3], n(l[5]), n(l[6]), n(l[7]), n(l[8])]),
       liens: de('lien').map((l) => [l[2], l[3], n(l[7]), n(l[8])]),
-      filtres: de('filtre').map((l) => [l[1], l[2], n(l[5]), n(l[6])]),
+      filtres: filtres_(de('filtre'), de('filtre_page')),
       totaux: de('total').map((l) => [l[1], l[4], n(l[5]), n(l[6]), n(l[7]), n(l[8])]),
     };
     ecrireCache_(cle, resultat, DUREE_CACHE_ANNUAIRE);
@@ -112,6 +114,14 @@ function testerInstallation() {
     (total ? total[2] : 0) + ' vues, ' + (total ? total[4] : 0) + ' clics vers des sites partenaires, ' +
     r.filtres.length + ' filtres utilisés.');
   console.log('Installation correcte.');
+}
+
+/** Réunit les utilisations de chaque filtre et la part choisie sur la page de l'annuaire. */
+function filtres_(tous, surLaPage) {
+  const n = (v) => (v === null || v === undefined ? 0 : Number(v));
+  const page = {};
+  for (const l of surLaPage) page[l[1] + '\t' + l[2]] = [n(l[5]), n(l[6])];
+  return tous.map((l) => [l[1], l[2], n(l[5]), n(l[6])].concat(page[l[1] + '\t' + l[2]] || [0, 0]));
 }
 
 // ---------------------------------------------------------------------------

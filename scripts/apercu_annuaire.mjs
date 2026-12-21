@@ -52,7 +52,10 @@ const donnees = {
   calculeLe: new Date().toISOString(),
   fiches: de("fiche").map((l) => [l[1], l[2], l[3], n(l[5]), n(l[6]), n(l[7]), n(l[8])]),
   liens: de("lien").map((l) => [l[2], l[3], n(l[7]), n(l[8])]),
-  filtres: de("filtre").map((l) => [l[1], l[2], n(l[5]), n(l[6])]),
+  filtres: de("filtre").map((l) => {
+    const page = de("filtre_page").find((x) => x[1] === l[1] && x[2] === l[2]);
+    return [l[1], l[2], n(l[5]), n(l[6]), page ? n(page[5]) : 0, page ? n(page[6]) : 0];
+  }),
   totaux: de("total").map((l) => [l[1], l[4] || null, n(l[5]), n(l[6]), n(l[7]), n(l[8])]),
 };
 const etat = {

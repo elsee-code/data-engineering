@@ -40,10 +40,26 @@ Eglantine le 21 décembre 2026 (voir [`decisions.md`](decisions.md)).
 
 ## 4. Filtres de l'annuaire
 
-- Page `/lannuaire-des-partenaires-elsee` ; filtres lus dans l'adresse : `type=` et
-  `specialities=`.
+But : savoir si les filtres de l'annuaire, en particulier ceux du panneau de droite, sont
+utilisés.
+
+- Page `/lannuaire-des-partenaires-elsee` ; filtres lus dans l'adresse, regroupés comme sur la
+  page :
+
+  | Bloc | Paramètres de l'adresse |
+  |---|---|
+  | Type (onglets) | `type` |
+  | Spécialités | `specialities` |
+  | Vous cherchez un.e … | `jobs` |
+  | Prestations | `prestations` |
+  | Options | `new`, `remote`, `athome`, `network`, `reimbursment_percentage` |
+
+  Les options sont affichées sous le nom de leur paramètre (`new`, `reimbursment_percentage=80`…),
+  en attendant leurs libellés sur le site. La recherche libre (`q`) et le lieu (`geo`) ne sont pas
+  comptés.
 - **Valeurs** : décodées (`%C3%A9` → é, `+` → espace) et séparées aux virgules ; chaque
-  valeur compte à part. L'onglet Marques (quatre catégories à la fois) compte donc une
+  valeur compte à part, telle que le site l'envoie (« Diététicien(ne) » et « Diététicien.ne »
+  font deux lignes). L'onglet Marques (quatre catégories à la fois) compte donc une
   utilisation pour Compléments alimentaires, Cosmétiques, Soins & protections et Matériel &
   santé connectée. L'ancienne valeur `type=Marques` vaut ces quatre catégories.
 - **Utilisation** : une valeur présente sur une page vue de l'annuaire et absente de la page
@@ -56,8 +72,11 @@ Eglantine le 21 décembre 2026 (voir [`decisions.md`](decisions.md)).
   - recherche tapée, page suivante, retour depuis une fiche sans changer les filtres : rien ;
   - filtre retiré puis remis : il compte à nouveau.
 
-  Arriver sur l'annuaire par un lien qui contient déjà des filtres compte comme une
-  utilisation de chacun.
+- **Dont choisies sur la page** : utilisations faites sur l'annuaire même (onglets, panneau de
+  droite), c'est-à-dire après une première page de l'annuaire dans la visite. Les filtres déjà
+  présents dans l'adresse de la première page de l'annuaire de la visite (lien d'un menu, d'un
+  e-mail, d'une autre page, d'une autre application) comptent dans les utilisations, mais pas
+  dans cette colonne. C'est elle qui dit si le panneau est utilisé.
 - **Personnes** : personnes distinctes ayant utilisé la valeur sur la période.
 - **Type** : seules les 8 valeurs de l'annuaire comptent (Thérapeutes, Compléments
   alimentaires, Cosmétiques, Soins & protections, Matériel & santé connectée, Applications et

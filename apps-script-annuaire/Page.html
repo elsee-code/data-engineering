@@ -84,7 +84,8 @@
   .barre-pleine { height: 14px; background: var(--barre); border-radius: 0 4px 4px 0; min-width: 2px; }
   .barre-valeur { min-width: 44px; text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
   .vide { font-size: 13px; color: var(--doux); padding: 8px 0; }
-  .colonnes { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 24px; }
+  .colonnes { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 28px 32px; }
+  .colonnes h3 .petit { font-weight: 400; color: var(--gris); font-size: 12px; }
 
   /* Recherche */
   .recherche input {
@@ -142,13 +143,11 @@
     <p class="aide">Une utilisation = une valeur ajoutée aux filtres de l’annuaire au cours d’une visite. Exemple :
       type=Compléments alimentaires, puis type=Compléments alimentaires et Soins &amp; protections, compte une utilisation de
       chacun. Garder un filtre en tapant une recherche, en changeant de page ou en revenant d’une fiche ne compte pas ; le
-      retirer puis le remettre compte à nouveau. L’onglet Marques compte pour ses quatre catégories (Compléments
-      alimentaires, Cosmétiques, Soins &amp; protections, Matériel &amp; santé connectée). Personnes : personnes distinctes
-      ayant utilisé le filtre.</p>
-    <div class="colonnes">
-      <div><h3>Type (<code>type=</code>)</h3><div id="filtres-type"></div></div>
-      <div><h3>Spécialités (<code>specialities=</code>)</h3><div id="filtres-specialities"></div></div>
-    </div>
+      retirer puis le remettre compte à nouveau. L’onglet Marques compte pour ses quatre catégories.
+      <b>Dont choisies sur la page</b> : filtres choisis sur l’annuaire même (onglets, panneau de droite), sans ceux déjà
+      présents dans l’adresse en arrivant sur l’annuaire (lien d’un menu, d’un e-mail, d’une autre page…).
+      Personnes : personnes distinctes ayant utilisé la valeur.</p>
+    <div class="colonnes" id="filtres"></div>
   </section>
 
   <section class="recherche">
@@ -173,10 +172,18 @@ const RUBRIQUES = [
 ];
 const NOM_RUBRIQUE = Object.fromEntries(RUBRIQUES.map((r) => [r.cle, r.libelle]));
 const SITE = 'https://www.elsee.care';
-const SPECIALITES_VISIBLES = 15;
+const VALEURS_VISIBLES = 12;
+// Blocs de filtres, dans l'ordre du panneau de l'annuaire ; parametres = paramètres de l'adresse.
+const GROUPES_FILTRES = [
+  { cle: 'type', titre: 'Type (onglets)', parametres: ['type'] },
+  { cle: 'specialities', titre: 'Spécialités', parametres: ['specialities'] },
+  { cle: 'jobs', titre: 'Vous cherchez un.e …', parametres: ['jobs'] },
+  { cle: 'prestations', titre: 'Prestations', parametres: ['prestations'] },
+  { cle: 'options', titre: 'Options', parametres: ['new', 'remote', 'athome', 'network', 'reimbursment_percentage'] },
+];
 const RESULTATS_MAX = 30;
 
-const etat = { serveur: null, periode: null, donnees: null, rubrique: 'praticiens', toutesSpecialites: false, ouverts: new Set(), demande: 0 };
+const etat = { serveur: null, periode: null, donnees: null, rubrique: 'praticiens', groupesOuverts: new Set(), ouverts: new Set(), demande: 0 };
 
 // ---------------------------------------------------------------------------
 // Dates (chaînes AAAA-MM-JJ, calculs en UTC pour éviter les décalages)
@@ -369,7 +376,7 @@ function dessinerTuiles() {
     { titre: 'Clics vers les sites partenaires', valeur: f.clics, sous: pluriel(f.personnesClic, 'personne', 'personnes') +
       (f.personnes ? ` (${Math.round((f.personnesClic / f.personnes) * 100)} % des personnes venues sur une fiche)` : ''),
       serie: series.fiches, champ: 'clics', unite: ['clic', 'clics'] },
-    { titre: 'Utilisations de filtres (type et spécialités)', valeur: filtres.vues, sous: pluriel(filtres.personnes, 'personne', 'personnes'),
+    { titre: 'Utilisations de filtres', valeur: filtres.vues, sous: pluriel(filtres.personnes, 'personne', 'personnes'),
       serie: series.filtres, champ: 'vues', unite: ['utilisation', 'utilisations'] },
   ];
   document.getElementById('tuiles').innerHTML = tuiles.map((t, i) =>
@@ -449,24 +456,40 @@ function dessinerTop() {
     '</tbody></table>';
 }
 
-function dessinerFiltres() {
-  for (const cle of ['type', 'specialities']) {
-    let liste = etat.donnees.filtres.filter((f) => f[0] === cle).sort((a, b) => b[2] - a[2] || a[1].localeCompare(b[1]));
-    const zone = document.getElementById('filtres-' + cle);
-    if (!liste.length) { zone.innerHTML = '<div class="vide">Aucune utilisation sur la période.</div>'; continue; }
-    const max = liste[0][2];
-    const total = liste.length;
-    const coupe = cle === 'specialities' && !etat.toutesSpecialites && total > SPECIALITES_VISIBLES;
-    if (coupe) liste = liste.slice(0, SPECIALITES_VISIBLES);
-    zone.innerHTML = '<table class="liste"><thead><tr><th>Valeur</th><th>Utilisations</th><th class="n">Personnes</th></tr></thead><tbody>' +
-      liste.map((f) => `<tr><td class="nom">${echapper(f[1])}</td><td class="barre">${barre(f[2], max)}</td><td class="n">${nombre(f[3])}</td></tr>`).join('') +
-      '</tbody></table>' +
-      (cle === 'specialities' && total > SPECIALITES_VISIBLES
-        ? `<p><button type="button" class="lien" id="toutes-specialites">${coupe ? `Afficher les ${total - SPECIALITES_VISIBLES} autres spécialités` : 'Afficher moins'}</button></p>` : '');
-  }
-  const bouton = document.getElementById('toutes-specialites');
-  if (bouton) bouton.addEventListener('click', () => { etat.toutesSpecialites = !etat.toutesSpecialites; dessinerFiltres(); });
+// Libellé d'une valeur : tel quel, sauf pour les options (nom du paramètre de l'adresse).
+function libelleFiltre(parametre, valeur) {
+  if (['type', 'specialities', 'jobs', 'prestations'].includes(parametre)) return echapper(valeur);
+  return `<code>${echapper(parametre)}${valeur === 'true' ? '' : '=' + echapper(valeur)}</code>`;
 }
+
+function dessinerFiltres() {
+  const zone = document.getElementById('filtres');
+  zone.innerHTML = GROUPES_FILTRES.map((gr) => {
+    let liste = etat.donnees.filtres.filter((f) => gr.parametres.includes(f[0]))
+      .sort((a, b) => b[2] - a[2] || a[1].localeCompare(b[1]));
+    const total = liste.length;
+    const titre = `<h3>${gr.titre} <span class="petit">(${gr.parametres.map((p) => p + '=').join(', ')})</span></h3>`;
+    if (!total) return `<div>${titre}<div class="vide">Aucune utilisation sur la période.</div></div>`;
+    const max = liste[0][2];
+    const ouvert = etat.groupesOuverts.has(gr.cle);
+    if (!ouvert) liste = liste.slice(0, VALEURS_VISIBLES);
+    return `<div>${titre}<table class="liste"><thead><tr><th>Valeur</th><th>Utilisations</th>` +
+      '<th class="n">dont choisies<br>sur la page</th><th class="n">Personnes</th></tr></thead><tbody>' +
+      liste.map((f) => `<tr><td class="nom">${libelleFiltre(f[0], f[1])}</td><td class="barre">${barre(f[2], max)}</td>` +
+        `<td class="n">${nombre(f[4])}</td><td class="n">${nombre(f[3])}</td></tr>`).join('') +
+      '</tbody></table>' +
+      (total > VALEURS_VISIBLES
+        ? `<p><button type="button" class="lien" data-groupe="${gr.cle}">${ouvert ? 'Afficher moins' : `Afficher les ${total - VALEURS_VISIBLES} autres valeurs`}</button></p>` : '') +
+      '</div>';
+  }).join('');
+}
+document.getElementById('filtres').addEventListener('click', (ev) => {
+  const b = ev.target.closest('button[data-groupe]');
+  if (!b) return;
+  const g = b.dataset.groupe;
+  if (etat.groupesOuverts.has(g)) etat.groupesOuverts.delete(g); else etat.groupesOuverts.add(g);
+  dessinerFiltres();
+});
 
 function dessinerRecherche() {
   const texte = document.getElementById('recherche').value;

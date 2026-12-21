@@ -9,8 +9,11 @@
 --   fiche  : une fiche partenaire (categorie = rubrique, cle = chemin, libelle = nom du partenaire) :
 --            vues, personnes, clics vers des liens externes, personnes ayant cliqué
 --   lien   : clics vers un site externe depuis une fiche (cle = chemin, libelle = domaine du lien)
---   filtre : un filtre de l'annuaire (categorie = type ou specialities, cle = valeur) :
+--   filtre : un filtre de l'annuaire (categorie = paramètre de l'adresse : type, specialities, jobs,
+--            prestations, new, remote, athome, network, reimbursment_percentage ; cle = valeur) :
 --            vues = utilisations (ajouts du filtre), personnes
+--   filtre_page : la même chose, seulement pour les filtres choisis sur la page de l'annuaire (pas
+--            ceux déjà présents dans l'adresse en arrivant sur l'annuaire)
 --   total  : totaux de la période (categorie = rubrique de fiches, « fiches » pour toutes, ou
 --            « filtres ») ; jour renseigné : le même total, jour par jour (courbes)
 --
@@ -54,7 +57,8 @@ evenements AS (
   WHERE chemin = '/lannuaire-des-partenaires-elsee'
      OR REGEXP_CONTAINS(chemin, r'^/(praticiens|marques|programme|annuaire-du-sport|salles-de-sport)/[^/]+$')
 ),
--- 2. Filtres de chaque page de l'annuaire (type et specialities), et ceux de la page de l'annuaire
+-- 2. Filtres de chaque page de l'annuaire (type, specialities, jobs, prestations et les options
+--    new, remote, athome, network, reimbursment_percentage), et ceux de la page de l'annuaire
 --    vue juste avant dans la visite. Valeurs décodées (%C3%A9 → é, + → espace), séparées aux
 --    virgules ; type=Marques vaut les quatre catégories de produits ; type : seulement les 8 types
 --    de l'annuaire (une adresse avec une faute, comme « Applications et programme », est ignorée).
@@ -65,8 +69,9 @@ filtres AS (
     SELECT *,
       IF(genre = 'annuaire', ARRAY(
         SELECT DISTINCT CONCAT(p.cle, '\t', x)
-        FROM UNNEST([STRUCT('type' AS cle, REGEXP_EXTRACT(loc, r'[?&]type=([^&#]*)') AS brut),
-                     STRUCT('specialities', REGEXP_EXTRACT(loc, r'[?&]specialities=([^&#]*)'))]) AS p,
+        FROM UNNEST(['type', 'specialities', 'jobs', 'prestations',
+                     'new', 'remote', 'athome', 'network', 'reimbursment_percentage']) AS cle,
+          UNNEST([STRUCT(cle, REGEXP_EXTRACT(loc, CONCAT(r'[?&]', cle, r'=([^&#]*)')) AS brut)]) AS p,
           UNNEST([COALESCE(SAFE_CONVERT_BYTES_TO_STRING(ARRAY_TO_STRING(ARRAY(
             SELECT IF(LENGTH(t) = 3 AND STARTS_WITH(t, '%'), FROM_HEX(SUBSTR(t, 2)), CAST(t AS BYTES))
             FROM UNNEST(REGEXP_EXTRACT_ALL(REPLACE(p.brut, '+', ' '), r'%[0-9A-Fa-f]{2}|%|[^%]+')) AS t WITH OFFSET o
@@ -87,13 +92,15 @@ filtres AS (
 -- 3. Un fait par vue de fiche, par clic externe et par utilisation de filtre. Une utilisation = une
 --    valeur présente sur une page de l'annuaire et absente de la page de l'annuaire vue juste avant
 --    dans la même visite (seules les valeurs ajoutées comptent : type=A puis type=A,B compte une
---    utilisation de A et une de B).
+--    utilisation de A et une de B). Sur la première page de l'annuaire de la visite, les filtres étaient
+--    déjà dans l'adresse en arrivant (lien, onglet du menu, e-mail…) : ils comptent, mais à part (d).
 faits AS (
   SELECT f.jour, f.user_pseudo_id, x.*
   FROM filtres f,
     UNNEST(IF(f.genre = 'annuaire',
       ARRAY(SELECT AS STRUCT 'filtre' AS g, SPLIT(v, '\t')[OFFSET(0)] AS a, SPLIT(v, '\t')[OFFSET(1)] AS b,
-                             CAST(NULL AS STRING) AS d, CAST(NULL AS STRING) AS titre, CAST(NULL AS INT64) AS ts
+                             -- choisi sur la page de l'annuaire, ou déjà dans l'adresse en arrivant dessus
+                             IF(f.avant IS NULL, 'arrivee', 'page') AS d, CAST(NULL AS STRING) AS titre, CAST(NULL AS INT64) AS ts
             FROM UNNEST(f.valeurs) AS v WHERE v NOT IN UNNEST(IFNULL(f.avant, []))),
       [STRUCT(f.genre AS g, f.rubrique AS a, f.chemin AS b, IF(f.genre = 'clic', f.domaine, NULL) AS d,
               IF(f.genre = 'vue', f.titre, NULL) AS titre, f.event_timestamp AS ts)])) AS x
@@ -112,6 +119,7 @@ lignes AS (
   SELECT
     CASE
       WHEN sans_jour = 0 OR sans_a = 1 OR (sans_b = 1 AND g != 'filtre') THEN 'total'
+      WHEN sans_d = 0 AND g = 'filtre' THEN 'filtre_page'
       WHEN sans_d = 0 THEN 'lien'
       WHEN g = 'filtre' THEN 'filtre'
       ELSE 'fiche'
@@ -123,7 +131,7 @@ lignes AS (
     g, n, personnes, titre
   FROM comptes
   WHERE NOT (g = 'vue' AND sans_d = 0 AND sans_b = 0)      -- (g, a, b, d) ne sert qu'aux clics
-    AND NOT (g = 'filtre' AND sans_d = 0 AND sans_b = 0)
+    AND NOT (g = 'filtre' AND sans_d = 0 AND d = 'arrivee') -- seule la part « sur la page » est gardée
     AND NOT (g = 'filtre' AND sans_a = 0 AND sans_b = 1)   -- pas de total par paramètre de filtre
 )
 SELECT genre, categorie, cle,
@@ -146,8 +154,8 @@ FROM (
   SELECT genre, categorie, cle, domaine, jour, MAX(titre) AS titre,
     IF(genre = 'lien', NULL, SUM(IF(g IN ('vue', 'filtre'), n, 0))) AS vues,
     IF(genre = 'lien', NULL, SUM(IF(g IN ('vue', 'filtre'), personnes, 0))) AS personnes,
-    IF(genre = 'filtre' OR categorie = 'filtres', NULL, SUM(IF(g = 'clic', n, 0))) AS clics,
-    IF(genre = 'filtre' OR categorie = 'filtres', NULL, SUM(IF(g = 'clic', personnes, 0))) AS personnes_clic
+    IF(genre IN ('filtre', 'filtre_page') OR categorie = 'filtres', NULL, SUM(IF(g = 'clic', n, 0))) AS clics,
+    IF(genre IN ('filtre', 'filtre_page') OR categorie = 'filtres', NULL, SUM(IF(g = 'clic', personnes, 0))) AS personnes_clic
   FROM lignes
   GROUP BY genre, categorie, cle, domaine, jour
 )

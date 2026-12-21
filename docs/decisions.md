@@ -50,6 +50,17 @@ Le plus récent en haut.
 
 ### 21 décembre 2026
 
+- **Annuaire : filtres du panneau de droite** (demande d'Eglantine : le but est de savoir si
+  ces filtres sont utilisés). Ajout de `jobs` (« Vous cherchez un.e … »), `prestations` et des
+  options. Le contenu du bloc « Options » n'est pas visible sans navigateur connecté : les
+  paramètres retenus sont ceux trouvés dans les adresses de l'annuaire (`new`, `remote`,
+  `athome`, `network`, `reimbursment_percentage`), affichés sous leur nom en attendant leurs
+  libellés. Nouvelle colonne « dont choisies sur la page » : sur 60 jours, 82 % des
+  utilisations de `network` et 70 % de `new` viennent d'une adresse qui contenait déjà
+  l'option en arrivant sur l'annuaire, contre 13 % pour `jobs` et 24 % pour les spécialités.
+  Les fiches, clics et totaux ne changent pas. Fonction BigQuery à remplacer (accord
+  demandé), `Code.gs` et `Page.html` à recoller ensuite.
+
 - **Tableau de bord de l'annuaire des partenaires** (demande d'Eglantine) : page web à jour
   comme celle du tunnel, avec les 10 fiches les plus vues, l'utilisation des filtres et une
   recherche par partenaire (vues de la fiche, clics vers des liens externes). Choix
@@ -58,8 +69,8 @@ Le plus récent en haut.
     annuaire du sport, salles de sport), au choix sur la page. Les 8 types de l'annuaire ne
     sont pas dans GA4 (il faudrait lire le type de chaque partenaire dans Algolia) : Eglantine
     garde les 5 rubriques ;
-  - **filtres `type=` et `specialities=`, valeur par valeur** : l'onglet Marques compte pour
-    ses quatre catégories ;
+  - **filtres `type=` et `specialities=`, valeur par valeur** (puis `jobs`, `prestations` et
+    les options, voir plus haut) : l'onglet Marques compte pour ses quatre catégories ;
   - **une utilisation = une valeur ajoutée** aux filtres par rapport à la page de
     l'annuaire vue juste avant dans la visite (pas chaque page vue avec le filtre), avec le
     nombre de personnes. Précision d'Eglantine : `type=Compléments` puis
