@@ -35,3 +35,15 @@ tables quotidiennes encore présentes. Les CSV produits ne sont pas versionnés.
 - `ranking` est fixé à la main et n'a pas changé sur la période (confirmé par Eglantine).
 - `network_new` vaut vrai pendant ~31 jours après `network_entry_date` (observé dans l'index).
 - Le départage d'Algolia entre partenaires à égalité est stable.
+
+## Compte rendu
+
+`compte_rendu/` contient la page Notion telle que publiée (`page_notion.md`, en Markdown Notion),
+les trois graphiques et les agrégats (`resultats.json`, sans nom de partenaire).
+
+Pour la publier : envoyer chaque PNG dans Notion (outil d'envoi de fichier), remplacer chaque
+`IMAGE:<fichier>.png` par la source `file-upload://…` obtenue, puis créer la page, titre
+« Annuaire : position d'un partenaire et visites de sa fiche », sous Product book / Directory.
+
+Le 21 déc. 2026, le connecteur Notion de la session était relié à un autre compte que
+hello@elsee.care : la page créée alors est restée dans l'espace privé de ce compte.

@@ -1,0 +1,662 @@
+{
+ "periode": [
+  "2026-10-22",
+  "2026-12-20"
+ ],
+ "vues_fiches_par_source": {
+  "annuaire_autre_filtre": 3951,
+  "onglet": 3135,
+  "hors_annuaire": 3367
+ },
+ "avant_apres_nouveaux": {
+  "partenaires": 84,
+  "position_mediane_nouveau": 68.64796633941094,
+  "position_mediane_apres": 840.813482216708,
+  "annuaire_onglet": {
+   "moy_30j_nouveau": 2.805092478696077,
+   "moy_30j_apres": 0.5365048997351239,
+   "ratio": 5.2284564038109815,
+   "p_wilcoxon": 3.4749152302886665e-12
+  },
+  "annuaire_autre_filtre": {
+   "moy_30j_nouveau": 4.3318835526054915,
+   "moy_30j_apres": 0.5820780472307417,
+   "ratio": 7.44210088872891,
+   "p_wilcoxon": 5.502353818123484e-12
+  },
+  "hors_annuaire": {
+   "moy_30j_nouveau": 4.46169121469771,
+   "moy_30j_apres": 0.649298958844793,
+   "ratio": 6.8715514693505355,
+   "p_wilcoxon": 5.2411241308975445e-09
+  }
+ },
+ "onglets": [
+  {
+   "onglet": "Sans onglet",
+   "partenaires_dans_onglet": 2014,
+   "partenaires_analyses": 996,
+   "utilisateurs_depuis_onglet": 352,
+   "part_top12": 0.4403409090909091,
+   "part_top48": 0.7585227272727273,
+   "part_partenaires_top48": 0.04819277108433735,
+   "spearman_onglet": -0.2239610824331641,
+   "p_onglet": 8.663012017909515e-13,
+   "spearman_total": -0.27891016577473454,
+   "p_total": 2.970757794434249e-19,
+   "spearman_ranking0": -0.01438394433713211,
+   "p_ranking0": 0.6900627074409926,
+   "n_ranking0": 771,
+   "spearman_hors": -0.21758177011658658,
+   "p_hors": 3.880448820069487e-12,
+   "spearman_hors_ranking0": -0.0175308586541262,
+   "p_hors_ranking0": 0.6269494908144685,
+   "tranches": [
+    {
+     "tranche": "1–12",
+     "partenaires": 12,
+     "util_onglet_moy_30j": 6.458333333333333,
+     "util_total_moy_30j": 21.166666666666668,
+     "util_hors_moy_30j": 2.3333333333333335,
+     "part_avec_visite_onglet": 1.0
+    },
+    {
+     "tranche": "13–24",
+     "partenaires": 12,
+     "util_onglet_moy_30j": 3.25,
+     "util_total_moy_30j": 20.416666666666668,
+     "util_hors_moy_30j": 3.5416666666666665,
+     "part_avec_visite_onglet": 1.0
+    },
+    {
+     "tranche": "25–48",
+     "partenaires": 27,
+     "util_onglet_moy_30j": 0.7414021164021164,
+     "util_total_moy_30j": 12.877176601634805,
+     "util_hors_moy_30j": 3.1630936000131045,
+     "part_avec_visite_onglet": 0.4444444444444444
+    },
+    {
+     "tranche": "49–96",
+     "partenaires": 62,
+     "util_onglet_moy_30j": 0.13824884792626727,
+     "util_total_moy_30j": 9.385936369008999,
+     "util_hors_moy_30j": 4.16068222512033,
+     "part_avec_visite_onglet": 0.03225806451612903
+    },
+    {
+     "tranche": "97–200",
+     "partenaires": 116,
+     "util_onglet_moy_30j": 0.07355800759505254,
+     "util_total_moy_30j": 3.1489208886821514,
+     "util_hors_moy_30j": 1.0064174542496043,
+     "part_avec_visite_onglet": 0.07758620689655173
+    },
+    {
+     "tranche": "201–1000",
+     "partenaires": 767,
+     "util_onglet_moy_30j": 0.05137719647239633,
+     "util_total_moy_30j": 1.7058822489613346,
+     "util_hors_moy_30j": 0.554420261023193,
+     "part_avec_visite_onglet": 0.07822685788787484
+    }
+   ]
+  },
+  {
+   "onglet": "Thérapeutes",
+   "partenaires_dans_onglet": 1516,
+   "partenaires_analyses": 998,
+   "utilisateurs_depuis_onglet": 104,
+   "part_top12": 0.16346153846153846,
+   "part_top48": 0.3557692307692308,
+   "part_partenaires_top48": 0.04809619238476954,
+   "spearman_onglet": -0.23859718674378178,
+   "p_onglet": 2.1943093097682226e-14,
+   "spearman_total": -0.20619143645068988,
+   "p_total": 4.8180930324263695e-11,
+   "spearman_ranking0": -0.13826108277471566,
+   "p_ranking0": 3.82537072010748e-05,
+   "n_ranking0": 881,
+   "spearman_hors": -0.11545626259568934,
+   "p_hors": 0.0002571288216165385,
+   "spearman_hors_ranking0": -0.020459244330108515,
+   "p_hors_ranking0": 0.5442058095232839,
+   "tranches": [
+    {
+     "tranche": "1–12",
+     "partenaires": 16,
+     "util_onglet_moy_30j": 2.339579417293233,
+     "util_total_moy_30j": 6.048402255639097,
+     "util_hors_moy_30j": 1.5511630639097744,
+     "part_avec_visite_onglet": 0.4375
+    },
+    {
+     "tranche": "13–24",
+     "partenaires": 16,
+     "util_onglet_moy_30j": 0.7236842105263157,
+     "util_total_moy_30j": 4.760949248120301,
+     "util_hors_moy_30j": 1.2705592105263157,
+     "part_avec_visite_onglet": 0.3125
+    },
+    {
+     "tranche": "25–48",
+     "partenaires": 23,
+     "util_onglet_moy_30j": 0.816022078607891,
+     "util_total_moy_30j": 2.871726242864687,
+     "util_hors_moy_30j": 0.7766018306636155,
+     "part_avec_visite_onglet": 0.30434782608695654
+    },
+    {
+     "tranche": "49–96",
+     "partenaires": 52,
+     "util_onglet_moy_30j": 0.07119626696832579,
+     "util_total_moy_30j": 0.7893099547511313,
+     "util_hors_moy_30j": 0.25897907239819007,
+     "part_avec_visite_onglet": 0.07692307692307693
+    },
+    {
+     "tranche": "97–200",
+     "partenaires": 113,
+     "util_onglet_moy_30j": 0.08107271532697823,
+     "util_total_moy_30j": 0.9438666233399667,
+     "util_hors_moy_30j": 0.3755238933309297,
+     "part_avec_visite_onglet": 0.09734513274336283
+    },
+    {
+     "tranche": "201–1000",
+     "partenaires": 778,
+     "util_onglet_moy_30j": 0.03135848021347746,
+     "util_total_moy_30j": 0.5409719028318918,
+     "util_hors_moy_30j": 0.16930368850006716,
+     "part_avec_visite_onglet": 0.037275064267352186
+    }
+   ]
+  },
+  {
+   "onglet": "Marques (4 catégories)",
+   "partenaires_dans_onglet": 192,
+   "partenaires_analyses": 191,
+   "utilisateurs_depuis_onglet": 574,
+   "part_top12": 0.2979094076655052,
+   "part_top48": 0.5121951219512195,
+   "part_partenaires_top48": 0.2513089005235602,
+   "spearman_onglet": -0.2826646685849543,
+   "p_onglet": 7.433613243422125e-05,
+   "spearman_total": -0.574279866875819,
+   "p_total": 3.766910526240511e-18,
+   "spearman_ranking0": -0.21804473443515465,
+   "p_ranking0": 0.00735159481645584,
+   "n_ranking0": 150,
+   "spearman_hors": -0.40471005368572804,
+   "p_hors": 6.3658212244235984e-09,
+   "spearman_hors_ranking0": -0.17899063083383335,
+   "p_hors_ranking0": 0.02841057125510957,
+   "tranches": [
+    {
+     "tranche": "1–12",
+     "partenaires": 12,
+     "util_onglet_moy_30j": 7.125,
+     "util_total_moy_30j": 29.791666666666668,
+     "util_hors_moy_30j": 4.416666666666667,
+     "part_avec_visite_onglet": 1.0
+    },
+    {
+     "tranche": "13–24",
+     "partenaires": 12,
+     "util_onglet_moy_30j": 2.855392156862745,
+     "util_total_moy_30j": 20.19362745098039,
+     "util_hors_moy_30j": 5.6911764705882355,
+     "part_avec_visite_onglet": 0.8333333333333334
+    },
+    {
+     "tranche": "25–48",
+     "partenaires": 33,
+     "util_onglet_moy_30j": 0.8939393939393939,
+     "util_total_moy_30j": 15.969147162997428,
+     "util_hors_moy_30j": 7.475548070467856,
+     "part_avec_visite_onglet": 0.5757575757575758
+    },
+    {
+     "tranche": "49–96",
+     "partenaires": 49,
+     "util_onglet_moy_30j": 1.2516045966409162,
+     "util_total_moy_30j": 7.132749144855682,
+     "util_hors_moy_30j": 1.6747569084130827,
+     "part_avec_visite_onglet": 0.8775510204081632
+    },
+    {
+     "tranche": "97–200",
+     "partenaires": 85,
+     "util_onglet_moy_30j": 0.9176470588235294,
+     "util_total_moy_30j": 5.876470588235295,
+     "util_hors_moy_30j": 1.8411764705882352,
+     "part_avec_visite_onglet": 0.7647058823529411
+    }
+   ]
+  },
+  {
+   "onglet": "Compléments alimentaires",
+   "partenaires_dans_onglet": 140,
+   "partenaires_analyses": 140,
+   "utilisateurs_depuis_onglet": 204,
+   "part_top12": 0.43137254901960786,
+   "part_top48": 0.8529411764705882,
+   "part_partenaires_top48": 0.34285714285714286,
+   "spearman_onglet": -0.7292946184710026,
+   "p_onglet": 1.662903576100599e-24,
+   "spearman_total": -0.6299892068170913,
+   "p_total": 7.495932976522275e-17,
+   "spearman_ranking0": -0.5032742994617336,
+   "p_ranking0": 2.8347526860447125e-08,
+   "n_ranking0": 108,
+   "spearman_hors": -0.4718427076801022,
+   "p_hors": 3.983675657012359e-09,
+   "spearman_hors_ranking0": -0.24431973014909586,
+   "p_hors_ranking0": 0.01082672904339613,
+   "tranches": [
+    {
+     "tranche": "1–12",
+     "partenaires": 12,
+     "util_onglet_moy_30j": 3.6666666666666665,
+     "util_total_moy_30j": 26.833333333333332,
+     "util_hors_moy_30j": 3.9583333333333335,
+     "part_avec_visite_onglet": 1.0
+    },
+    {
+     "tranche": "13–24",
+     "partenaires": 14,
+     "util_onglet_moy_30j": 1.8445378151260508,
+     "util_total_moy_30j": 21.147058823529413,
+     "util_hors_moy_30j": 8.172268907563026,
+     "part_avec_visite_onglet": 1.0
+    },
+    {
+     "tranche": "25–48",
+     "partenaires": 29,
+     "util_onglet_moy_30j": 0.9748221127531473,
+     "util_total_moy_30j": 9.83703596381081,
+     "util_hors_moy_30j": 4.132393187159922,
+     "part_avec_visite_onglet": 0.896551724137931
+    },
+    {
+     "tranche": "49–96",
+     "partenaires": 47,
+     "util_onglet_moy_30j": 0.1702127659574468,
+     "util_total_moy_30j": 5.095744680851064,
+     "util_hors_moy_30j": 1.0957446808510638,
+     "part_avec_visite_onglet": 0.3404255319148936
+    },
+    {
+     "tranche": "97–200",
+     "partenaires": 38,
+     "util_onglet_moy_30j": 0.18421052631578946,
+     "util_total_moy_30j": 3.973684210526316,
+     "util_hors_moy_30j": 0.7894736842105263,
+     "part_avec_visite_onglet": 0.2631578947368421
+    }
+   ]
+  },
+  {
+   "onglet": "Cosmétiques",
+   "partenaires_dans_onglet": 22,
+   "partenaires_analyses": 22,
+   "utilisateurs_depuis_onglet": 106,
+   "part_top12": 0.5188679245283019,
+   "part_top48": 1.0,
+   "part_partenaires_top48": 1.0,
+   "spearman_onglet": 0.436862361054034,
+   "p_onglet": 0.04206161523553995,
+   "spearman_total": -0.6110800965949866,
+   "p_total": 0.0025174592424805115,
+   "spearman_ranking0": 0.5286928260659706,
+   "p_ranking0": 0.07718802310257276,
+   "n_ranking0": 12,
+   "spearman_hors": -0.42825171479588753,
+   "p_hors": 0.046765441791179176,
+   "spearman_hors_ranking0": 0.1316934473779714,
+   "p_hors_ranking0": 0.6832889549484741,
+   "tranches": [
+    {
+     "tranche": "1–12",
+     "partenaires": 16,
+     "util_onglet_moy_30j": 2.6268560390257796,
+     "util_total_moy_30j": 18.624448084318473,
+     "util_hors_moy_30j": 5.993759792052415,
+     "part_avec_visite_onglet": 1.0
+    },
+    {
+     "tranche": "13–24",
+     "partenaires": 6,
+     "util_onglet_moy_30j": 3.75,
+     "util_total_moy_30j": 9.583333333333334,
+     "util_hors_moy_30j": 1.25,
+     "part_avec_visite_onglet": 1.0
+    }
+   ]
+  },
+  {
+   "onglet": "Soins & protections",
+   "partenaires_dans_onglet": 31,
+   "partenaires_analyses": 30,
+   "utilisateurs_depuis_onglet": 54,
+   "part_top12": 0.4444444444444444,
+   "part_top48": 1.0,
+   "part_partenaires_top48": 1.0,
+   "spearman_onglet": 0.10509214077316544,
+   "p_onglet": 0.5804764223598669,
+   "spearman_total": -0.6810795005226409,
+   "p_total": 3.4326746647200186e-05,
+   "spearman_ranking0": -0.06346539373366594,
+   "p_ranking0": 0.7790282142160135,
+   "n_ranking0": 22,
+   "spearman_hors": -0.38491352930388684,
+   "p_hors": 0.03569632592190757,
+   "spearman_hors_ranking0": -0.13691117133811898,
+   "p_hors_ranking0": 0.5434809111775243,
+   "tranches": [
+    {
+     "tranche": "1–12",
+     "partenaires": 14,
+     "util_onglet_moy_30j": 0.9474789915966387,
+     "util_total_moy_30j": 15.115546218487395,
+     "util_hors_moy_30j": 4.3844537815126055,
+     "part_avec_visite_onglet": 0.6428571428571429
+    },
+    {
+     "tranche": "13–24",
+     "partenaires": 12,
+     "util_onglet_moy_30j": 0.9166666666666666,
+     "util_total_moy_30j": 8.166666666666666,
+     "util_hors_moy_30j": 2.9166666666666665,
+     "part_avec_visite_onglet": 1.0
+    },
+    {
+     "tranche": "25–48",
+     "partenaires": 4,
+     "util_onglet_moy_30j": 1.0,
+     "util_total_moy_30j": 2.75,
+     "util_hors_moy_30j": 0.875,
+     "part_avec_visite_onglet": 1.0
+    }
+   ]
+  },
+  {
+   "onglet": "Matériel & santé connectée",
+   "partenaires_dans_onglet": 64,
+   "partenaires_analyses": 63,
+   "utilisateurs_depuis_onglet": 194,
+   "part_top12": 0.23711340206185566,
+   "part_top48": 0.8298969072164949,
+   "part_partenaires_top48": 0.7619047619047619,
+   "spearman_onglet": -0.03870534459609983,
+   "p_onglet": 0.7632809987528705,
+   "spearman_total": -0.5706806147886726,
+   "p_total": 1.0430423564159374e-06,
+   "spearman_ranking0": -0.09638986704427334,
+   "p_ranking0": 0.505479273255753,
+   "n_ranking0": 50,
+   "spearman_hors": -0.35237762097911013,
+   "p_hors": 0.004620503211960326,
+   "spearman_hors_ranking0": -0.005001648590470514,
+   "p_hors_ranking0": 0.9725002478358817,
+   "tranches": [
+    {
+     "tranche": "1–12",
+     "partenaires": 16,
+     "util_onglet_moy_30j": 2.3947192513368982,
+     "util_total_moy_30j": 26.84918114973262,
+     "util_hors_moy_30j": 9.900985962566846,
+     "part_avec_visite_onglet": 0.75
+    },
+    {
+     "tranche": "13–24",
+     "partenaires": 13,
+     "util_onglet_moy_30j": 1.5795306388526729,
+     "util_total_moy_30j": 9.803780964797912,
+     "util_hors_moy_30j": 1.9322033898305084,
+     "part_avec_visite_onglet": 0.7692307692307693
+    },
+    {
+     "tranche": "25–48",
+     "partenaires": 24,
+     "util_onglet_moy_30j": 1.6875,
+     "util_total_moy_30j": 9.895833333333334,
+     "util_hors_moy_30j": 4.375,
+     "part_avec_visite_onglet": 1.0
+    },
+    {
+     "tranche": "49–96",
+     "partenaires": 10,
+     "util_onglet_moy_30j": 1.3,
+     "util_total_moy_30j": 7.3,
+     "util_hors_moy_30j": 1.75,
+     "part_avec_visite_onglet": 0.8
+    }
+   ]
+  },
+  {
+   "onglet": "Applications et programmes",
+   "partenaires_dans_onglet": 184,
+   "partenaires_analyses": 183,
+   "utilisateurs_depuis_onglet": 207,
+   "part_top12": 0.13043478260869565,
+   "part_top48": 0.7632850241545893,
+   "part_partenaires_top48": 0.26229508196721313,
+   "spearman_onglet": -0.4931317073131208,
+   "p_onglet": 1.322293190502251e-12,
+   "spearman_total": -0.47659124829608734,
+   "p_total": 9.115611026149166e-12,
+   "spearman_ranking0": -0.4698513807579948,
+   "p_ranking0": 3.6551977569387145e-09,
+   "n_ranking0": 142,
+   "spearman_hors": -0.2632039685239154,
+   "p_hors": 0.00031840850560097976,
+   "spearman_hors_ranking0": -0.030482894429768603,
+   "p_hors_ranking0": 0.7187583606467793,
+   "tranches": [
+    {
+     "tranche": "1–12",
+     "partenaires": 15,
+     "util_onglet_moy_30j": 1.2471306471306471,
+     "util_total_moy_30j": 6.907692307692307,
+     "util_hors_moy_30j": 3.1905982905982904,
+     "part_avec_visite_onglet": 0.4666666666666667
+    },
+    {
+     "tranche": "13–24",
+     "partenaires": 24,
+     "util_onglet_moy_30j": 1.6461449132067596,
+     "util_total_moy_30j": 10.697540814156392,
+     "util_hors_moy_30j": 4.713832214485839,
+     "part_avec_visite_onglet": 0.75
+    },
+    {
+     "tranche": "25–48",
+     "partenaires": 24,
+     "util_onglet_moy_30j": 1.5208333333333333,
+     "util_total_moy_30j": 4.104166666666667,
+     "util_hors_moy_30j": 1.3125,
+     "part_avec_visite_onglet": 0.875
+    },
+    {
+     "tranche": "49–96",
+     "partenaires": 48,
+     "util_onglet_moy_30j": 0.2916666666666667,
+     "util_total_moy_30j": 1.21875,
+     "util_hors_moy_30j": 0.3958333333333333,
+     "part_avec_visite_onglet": 0.3958333333333333
+    },
+    {
+     "tranche": "97–200",
+     "partenaires": 72,
+     "util_onglet_moy_30j": 0.125,
+     "util_total_moy_30j": 1.6736111111111112,
+     "util_hors_moy_30j": 1.0625,
+     "part_avec_visite_onglet": 0.18055555555555555
+    }
+   ]
+  },
+  {
+   "onglet": "Sports",
+   "partenaires_dans_onglet": 90,
+   "partenaires_analyses": 90,
+   "utilisateurs_depuis_onglet": 158,
+   "part_top12": 0.33544303797468356,
+   "part_top48": 0.8227848101265823,
+   "part_partenaires_top48": 0.5333333333333333,
+   "spearman_onglet": -0.49459499926740746,
+   "p_onglet": 7.237176773732919e-07,
+   "spearman_total": -0.5681226256307427,
+   "p_total": 5.21193049366103e-09,
+   "spearman_ranking0": -0.3748839736560233,
+   "p_ranking0": 0.002092241045864521,
+   "n_ranking0": 65,
+   "spearman_hors": -0.2639585562919861,
+   "p_hors": 0.011941051899174958,
+   "spearman_hors_ranking0": -0.1860980992305935,
+   "p_hors_ranking0": 0.13774031725563643,
+   "tranches": [
+    {
+     "tranche": "1–12",
+     "partenaires": 12,
+     "util_onglet_moy_30j": 2.2083333333333335,
+     "util_total_moy_30j": 8.083333333333334,
+     "util_hors_moy_30j": 0.25,
+     "part_avec_visite_onglet": 0.9166666666666666
+    },
+    {
+     "tranche": "13–24",
+     "partenaires": 12,
+     "util_onglet_moy_30j": 2.29532967032967,
+     "util_total_moy_30j": 12.711484593837534,
+     "util_hors_moy_30j": 3.0955613014436545,
+     "part_avec_visite_onglet": 0.6666666666666666
+    },
+    {
+     "tranche": "25–48",
+     "partenaires": 25,
+     "util_onglet_moy_30j": 0.6,
+     "util_total_moy_30j": 1.9555555555555555,
+     "util_hors_moy_30j": 0.37111111111111117,
+     "part_avec_visite_onglet": 0.48
+    },
+    {
+     "tranche": "49–96",
+     "partenaires": 41,
+     "util_onglet_moy_30j": 0.34146341463414637,
+     "util_total_moy_30j": 1.9024390243902438,
+     "util_hors_moy_30j": 0.7560975609756098,
+     "part_avec_visite_onglet": 0.43902439024390244
+    }
+   ]
+  },
+  {
+   "onglet": "Salons esthétiques / Centres bien-être",
+   "partenaires_dans_onglet": 31,
+   "partenaires_analyses": 30,
+   "utilisateurs_depuis_onglet": 138,
+   "part_top12": 0.5072463768115942,
+   "part_top48": 1.0,
+   "part_partenaires_top48": 1.0,
+   "spearman_onglet": -0.20944715668611705,
+   "p_onglet": 0.26664575196629037,
+   "spearman_total": -0.5657880314689568,
+   "p_total": 0.0011197074989708375,
+   "spearman_ranking0": 0.06473874106229129,
+   "p_ranking0": 0.7804010735394722,
+   "n_ranking0": 21,
+   "spearman_hors": -0.6433595977979393,
+   "p_hors": 0.00012557267695628612,
+   "spearman_hors_ranking0": 0.08088158172761271,
+   "p_hors_ranking0": 0.7274482636082105,
+   "tranches": [
+    {
+     "tranche": "1–12",
+     "partenaires": 16,
+     "util_onglet_moy_30j": 3.336231203007519,
+     "util_total_moy_30j": 11.532346491228068,
+     "util_hors_moy_30j": 2.9083646616541357,
+     "part_avec_visite_onglet": 0.9375
+    },
+    {
+     "tranche": "13–24",
+     "partenaires": 12,
+     "util_onglet_moy_30j": 2.1666666666666665,
+     "util_total_moy_30j": 4.333333333333333,
+     "util_hors_moy_30j": 0.3333333333333333,
+     "part_avec_visite_onglet": 1.0
+    },
+    {
+     "tranche": "25–48",
+     "partenaires": 2,
+     "util_onglet_moy_30j": 3.0,
+     "util_total_moy_30j": 8.75,
+     "util_hors_moy_30j": 0.75,
+     "part_avec_visite_onglet": 1.0
+    }
+   ]
+  },
+  {
+   "onglet": "Salons + Sports",
+   "partenaires_dans_onglet": 121,
+   "partenaires_analyses": 120,
+   "utilisateurs_depuis_onglet": 96,
+   "part_top12": 0.3125,
+   "part_top48": 0.8229166666666666,
+   "part_partenaires_top48": 0.4,
+   "spearman_onglet": -0.5423904851194524,
+   "p_onglet": 1.567282350834225e-10,
+   "spearman_total": -0.5860501199122344,
+   "p_total": 2.037477960714857e-12,
+   "spearman_ranking0": -0.40567198743401195,
+   "p_ranking0": 0.0001066250015667836,
+   "n_ranking0": 86,
+   "spearman_hors": -0.35375281400249103,
+   "p_hors": 7.384183525054035e-05,
+   "spearman_hors_ranking0": -0.19937180215485734,
+   "p_hors_ranking0": 0.06571452519158051,
+   "tranches": [
+    {
+     "tranche": "1–12",
+     "partenaires": 12,
+     "util_onglet_moy_30j": 1.25,
+     "util_total_moy_30j": 8.083333333333334,
+     "util_hors_moy_30j": 0.25,
+     "part_avec_visite_onglet": 0.9166666666666666
+    },
+    {
+     "tranche": "13–24",
+     "partenaires": 17,
+     "util_onglet_moy_30j": 1.1642000929926628,
+     "util_total_moy_30j": 16.003256410923502,
+     "util_hors_moy_30j": 4.3929747178700005,
+     "part_avec_visite_onglet": 0.5294117647058824
+    },
+    {
+     "tranche": "25–48",
+     "partenaires": 24,
+     "util_onglet_moy_30j": 0.39814814814814814,
+     "util_total_moy_30j": 4.62037037037037,
+     "util_hors_moy_30j": 0.7824074074074074,
+     "part_avec_visite_onglet": 0.5
+    },
+    {
+     "tranche": "49–96",
+     "partenaires": 53,
+     "util_onglet_moy_30j": 0.16037735849056603,
+     "util_total_moy_30j": 2.6226415094339623,
+     "util_hors_moy_30j": 0.6226415094339622,
+     "part_avec_visite_onglet": 0.24528301886792453
+    },
+    {
+     "tranche": "97–200",
+     "partenaires": 14,
+     "util_onglet_moy_30j": 0.0,
+     "util_total_moy_30j": 0.8214285714285714,
+     "util_hors_moy_30j": 0.21428571428571427,
+     "part_avec_visite_onglet": 0.0
+    }
+   ]
+  }
+ ]
+}
