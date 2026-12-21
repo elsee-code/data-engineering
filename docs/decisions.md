@@ -30,6 +30,23 @@ Non bloquantes pour l'étape 1.
   voir la page (tout le monde en @elsee.care ?), destinataires des alertes, qui
   lance `clasp push`.
 
+## 2026-12-21 — Analyse ponctuelle : position dans l'annuaire et visites des fiches (Eglantine)
+
+Hors du projet tunnel, dans [`analyses/annuaire_position/`](../analyses/annuaire_position/).
+Compte rendu dans Notion (brouillon privé).
+
+- **Période : 60 jours** (22 oct. → 20 déc. 2026) au lieu d'un an demandé : l'export BigQuery
+  est en bac à sable (60 jours glissants), PostHog ne suit le site que depuis octobre 2026, et
+  l'API GA4 Data n'est pas activée sur ga4-chemin-form. Choix d'Eglantine : se limiter à 60 jours.
+- **Position : ordre rejoué dans Algolia**, reconstruit jour par jour (`ranking`, puis
+  `network_new`). Les analytics Algolia ne donnent pas la position cliquée par partenaire.
+  Hypothèse confirmée par Eglantine : `ranking` est choisi à la main et stable sur la période.
+- **Périmètre** : une analyse par onglet de `/lannuaire-des-partenaires-elsee` plus la page sans
+  onglet ; seules les visites dont la page précédente est l'onglet sans recherche ni filtre sont
+  rattachées à une position.
+- Accès BigQuery vérifié dans cette session : la variable de la clé du compte de service contient
+  le JSON **encodé en base64** (à décoder avant `gcloud auth activate-service-account`).
+
 ## 2026-10-06 — Réponses à l'étape 0 (Eglantine)
 
 - **Le projet ga4-chemin-form reste en bac à sable BigQuery (pas de
