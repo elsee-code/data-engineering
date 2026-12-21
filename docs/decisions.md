@@ -74,6 +74,15 @@ Le plus récent en haut.
   - **Fonction BigQuery `elsee_funnel.annuaire` créée** avec l'accord d'Eglantine ; résultats
     identiques, ligne à ligne, à la requête testée (23 nov. – 20 déc., 1 480 lignes).
 
+  - **Calcul allégé** (question d'Eglantine) : la première version relisait l'export GA4
+    9 fois (44 étapes, 40 s de calcul cumulé pour 2,5 s d'attente sur 60 jours), car BigQuery
+    recalcule un bloc `WITH` à chaque lecture. La nouvelle version lit l'export une fois, le
+    réduit tout de suite aux pages de l'annuaire et des fiches, et fait tous les comptages en un
+    seul `GROUP BY` : 8 étapes, 7 s de calcul cumulé, environ 2 s d'attente sur 60 jours et
+    1,3 s sur 28 jours. Résultats identiques ligne à ligne sur cinq périodes (28 j, 60 j, 7 j,
+    1 jour, période sans données). **Fonction BigQuery à remplacer, en attente de l'accord
+    d'Eglantine** (le dépôt contient déjà la nouvelle version).
+
   Données : clics externes = événement GA4 `click` avec `outbound = true` (mesure
   améliorée, déjà active) ; noms des partenaires tirés du titre des pages. Fonction de table
   `elsee_funnel.annuaire` écrite et testée en simple requête (lecture seule) : 7 s et 200 Mo

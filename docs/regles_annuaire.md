@@ -78,7 +78,7 @@ Eglantine le 21 décembre 2026 (voir [`decisions.md`](decisions.md)).
   majuscules ; tous les mots tapés doivent s'y trouver. 30 résultats au plus, les plus vus
   d'abord. Une fiche sans vue ni clic sur la période n'apparaît pas.
 - **Cache** : résultats gardés 6 heures, vidés à l'arrivée d'une nouvelle journée GA4. Un
-  calcul prend moins de 10 secondes.
+  calcul prend environ 2 secondes (60 jours).
 
 ## 6. Limites connues
 
