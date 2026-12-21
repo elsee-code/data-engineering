@@ -19,8 +19,12 @@ l'historique Git : journal complet, brief initial et comptes rendus des étapes
 | 4. Alertes | Écrites et testées hors ligne ; installation du déclencheur à confirmer (section 6 de [`deploiement_apps_script.md`](deploiement_apps_script.md)) |
 | 5. Documentation | Faite (8 oct.) : [`README`](../README.md), [`regles.md`](regles.md), tri du dépôt |
 | Recette | À faire (voir ci-dessous) |
+| Annuaire (tableau de bord) | Calcul et page écrits et testés hors ligne (21 déc.) ; création de la fonction `elsee_funnel.annuaire` et mise en ligne à valider |
 
 ## Questions ouvertes
+
+- **Annuaire** : accord pour créer la fonction BigQuery `elsee_funnel.annuaire`, puis mise en
+  ligne du projet Apps Script par Eglantine ([`deploiement_annuaire.md`](deploiement_annuaire.md)).
 
 - **Recette** : comparer les arrivées du schéma aux explorations GA4 sur une
   période d'au moins 7 jours couverte par l'export (au plus tôt du 5 au 11
@@ -43,6 +47,27 @@ l'historique Git : journal complet, brief initial et comptes rendus des étapes
 ## Historique des décisions
 
 Le plus récent en haut.
+
+### 21 décembre 2026
+
+- **Tableau de bord de l'annuaire des partenaires** (demande d'Eglantine) : page web à jour
+  comme celle du tunnel, avec les 10 fiches les plus vues, l'utilisation des filtres et une
+  recherche par partenaire (vues de la fiche, clics vers des liens externes). Choix
+  d'Eglantine :
+  - **top 10 par rubrique** de fiche (praticiens, marques, programmes, annuaire du sport,
+    salles de sport), au choix sur la page ;
+  - **filtres `type=` et `specialities=`, valeur par valeur** : l'onglet Marques compte pour
+    ses quatre catégories ;
+  - **une utilisation = un ajout du filtre** par rapport à la page de l'annuaire vue juste
+    avant dans la visite (pas chaque page vue avec le filtre), avec le nombre de personnes ;
+  - **nouvelle page Apps Script**, séparée de celle du tunnel.
+
+  Données : clics externes = événement GA4 `click` avec `outbound = true` (mesure
+  améliorée, déjà active) ; noms des partenaires tirés du titre des pages. Fonction de table
+  `elsee_funnel.annuaire` écrite et testée en simple requête (lecture seule) : 7 s et 200 Mo
+  lus sur 60 jours. Règles : [`regles_annuaire.md`](regles_annuaire.md). Le 23 nov. – 20
+  déc. : 3 719 vues de fiches (1 166 personnes), 761 clics externes (317 personnes), 3 649
+  utilisations de filtres (787 personnes).
 
 ### 8 octobre 2026
 

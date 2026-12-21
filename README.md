@@ -10,6 +10,15 @@ d'Elsee sous forme de diagramme de flux. Pour la période choisie, elle montre :
 Les chiffres sont recalculés à partir de l'export quotidien de GA4 dans
 BigQuery.
 
+Une seconde page, **« Annuaire des partenaires Elsee »**, suit l'annuaire
+(`/lannuaire-des-partenaires-elsee`) : les 10 fiches partenaires les plus vues
+par rubrique, l'utilisation des filtres `type=` et `specialities=`, et une
+recherche par partenaire (vues de sa fiche, clics vers des liens externes).
+Règles : [`docs/regles_annuaire.md`](docs/regles_annuaire.md) ; mise en ligne :
+[`docs/deploiement_annuaire.md`](docs/deploiement_annuaire.md) ; code :
+[`apps-script-annuaire/`](apps-script-annuaire/) et
+[`sql/annuaire/creer_fonction.sql`](sql/annuaire/creer_fonction.sql).
+
 - **Règles de calcul et d'affichage** : [`docs/regles.md`](docs/regles.md)
 - **État du projet, questions ouvertes, historique des décisions** :
   [`docs/decisions.md`](docs/decisions.md)
