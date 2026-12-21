@@ -50,6 +50,8 @@ Compte rendu dans Notion, sous la page Eglantine.
   domaine d'envoi), site et app Elsee, réseaux sociaux, autres sites, accès direct. Classement par
   domaine de la page précédente puis `utm_medium` (`visites_fiches.sql`). Le témoin reste les
   seules visites hors annuaire.
+  Section 2 de la page Notion (onglet par onglet, avec ces sources) **validée par Eglantine**
+  le 21 déc. 2026.
 - **Page Notion** : une première version a été créée avec un connecteur relié au compte d'une
   autre personne et reste dans son espace privé. Après reconnexion à hello@elsee.care, la page
   a été recréée sous HOME 100% ELSEE / ADMIN / RH / RH / Eglantine (choix d'Eglantine).
