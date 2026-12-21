@@ -44,10 +44,10 @@ Compte rendu dans Notion (brouillon privé).
 - **Périmètre** : une analyse par onglet de `/lannuaire-des-partenaires-elsee` plus la page sans
   onglet ; seules les visites dont la page précédente est l'onglet sans recherche ni filtre sont
   rattachées à une position.
-- **Page Notion à republier** : le connecteur Notion de la session était relié au compte d'une
-  autre personne, pas à hello@elsee.care. La page créée en brouillon privé est restée invisible
-  pour Eglantine. À refaire dans une session dont le connecteur Notion est relié à
-  hello@elsee.care, à partir de `analyses/annuaire_position/compte_rendu/`.
+- **Page Notion** : une première version a été créée avec un connecteur relié au compte d'une
+  autre personne et reste dans son espace privé. Après reconnexion à hello@elsee.care, la page
+  a été recréée sous HOME 100% ELSEE / ADMIN / RH / RH / Eglantine (choix d'Eglantine).
+  Source : `analyses/annuaire_position/compte_rendu/`.
 - Accès BigQuery vérifié dans cette session : la variable de la clé du compte de service contient
   le JSON **encodé en base64** (à décoder avant `gcloud auth activate-service-account`).
 
