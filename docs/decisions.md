@@ -19,12 +19,12 @@ l'historique Git : journal complet, brief initial et comptes rendus des étapes
 | 4. Alertes | Écrites et testées hors ligne ; installation du déclencheur à confirmer (section 6 de [`deploiement_apps_script.md`](deploiement_apps_script.md)) |
 | 5. Documentation | Faite (8 oct.) : [`README`](../README.md), [`regles.md`](regles.md), tri du dépôt |
 | Recette | À faire (voir ci-dessous) |
-| Annuaire (tableau de bord) | Calcul et page écrits et testés hors ligne (21 déc.) ; création de la fonction `elsee_funnel.annuaire` et mise en ligne à valider |
+| Annuaire (tableau de bord) | Fonction `elsee_funnel.annuaire` créée (21 déc.) ; page Apps Script à mettre en ligne par Eglantine |
 
 ## Questions ouvertes
 
-- **Annuaire** : accord pour créer la fonction BigQuery `elsee_funnel.annuaire`, puis mise en
-  ligne du projet Apps Script par Eglantine ([`deploiement_annuaire.md`](deploiement_annuaire.md)).
+- **Annuaire** : mise en ligne du projet Apps Script par Eglantine
+  ([`deploiement_annuaire.md`](deploiement_annuaire.md)).
 
 - **Recette** : comparer les arrivées du schéma aux explorations GA4 sur une
   période d'au moins 7 jours couverte par l'export (au plus tôt du 5 au 11
@@ -70,6 +70,9 @@ Le plus récent en haut.
 
   - **`type=` : seulement les 8 types de l'annuaire** ; « Applications et programme »
     (1 utilisation, adresse avec une faute) est supprimé à la demande d'Eglantine.
+
+  - **Fonction BigQuery `elsee_funnel.annuaire` créée** avec l'accord d'Eglantine ; résultats
+    identiques, ligne à ligne, à la requête testée (23 nov. – 20 déc., 1 480 lignes).
 
   Données : clics externes = événement GA4 `click` avec `outbound = true` (mesure
   améliorée, déjà active) ; noms des partenaires tirés du titre des pages. Fonction de table
