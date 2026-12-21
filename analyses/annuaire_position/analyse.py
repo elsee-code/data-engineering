@@ -62,6 +62,7 @@ TYPES_ONGLET = {
 }
 # Sources des visiteurs qui ne viennent pas de l'onglet étudié (ordre d'affichage).
 SOURCES = {
+    "page_principale": "Page principale de l'annuaire (sans onglet ni filtre)",
     "autres_onglets": "Autres onglets de l'annuaire",
     "annuaire_filtres": "Annuaire avec recherche, géoloc. ou filtres",
     "moteurs": "Google et autres moteurs",
@@ -73,7 +74,8 @@ SOURCES = {
 }
 # Regroupement pour le graphique (le tableau garde le détail).
 GROUPES = {
-    "Autres pages de l'annuaire": ["autres_onglets", "annuaire_filtres"],
+    "Page principale de l'annuaire": ["page_principale"],
+    "Autres onglets et annuaire filtré": ["autres_onglets", "annuaire_filtres"],
     "Google et moteurs": ["moteurs"],
     "E-mails": ["emails"],
     "Accès direct": ["direct"],
@@ -84,8 +86,8 @@ TRANCHES = [(1, 12), (13, 24), (25, 48), (49, 96), (97, 200), (201, 1000)]
 # Couleurs : palette de référence de la skill dataviz (créneaux 1 et 2, validés), encres de texte.
 BLEU, ORANGE, GRIS = "#257de0", "#f47230", "#9c9c9c"
 TEXTE, TEXTE2, GRILLE = "#191919", "#666666", "#e6e6e6"
-# Créneaux 2 à 6 de la palette de référence, dans l'ordre validé pour des barres empilées.
-COULEURS_GROUPES = ["#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17"]
+# Créneaux 2 à 7 de la palette de référence, dans l'ordre validé pour des barres empilées.
+COULEURS_GROUPES = ["#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2"]
 
 
 def provenance_vers_types(prov):
@@ -152,8 +154,9 @@ def sources_hors_onglet(types, detail_fiche):
     res = dict.fromkeys(SOURCES, 0)
     for (p, s), u in detail_fiche.items():
         if p.startswith("onglet:"):
-            if provenance_vers_types(p) != types:
-                res["autres_onglets"] += u
+            if provenance_vers_types(p) == types:
+                continue
+            res["page_principale" if p == "onglet:" else "autres_onglets"] += u
         elif p == "annuaire_autre_filtre":
             res["annuaire_filtres"] += u
         else:
@@ -364,14 +367,14 @@ def graphe_tranches(resultats, sortie):
         ax.axis("off")
     poignees, noms = axes.flat[0].get_legend_handles_labels()
     fig.legend(poignees, noms, loc="upper left", bbox_to_anchor=(0.005, 0.952), frameon=False,
-               fontsize=9, ncol=6, handlelength=1.2)
+               fontsize=9, ncol=4, handlelength=1.2)
     fig.text(0.01, 0.972, "Pour chaque tranche : à gauche les visiteurs venus de l'onglet, à droite ceux "
              "venus d'ailleurs, empilés par source", fontsize=10, color=TEXTE2, ha="left", va="top")
     fig.supxlabel("Position dans l'onglet (tranche, position moyenne sur la période)", color=TEXTE2, fontsize=10)
     fig.supylabel("Visiteurs par fiche et par 30 jours (moyenne)", color=TEXTE2, fontsize=10)
     fig.suptitle("Visiteurs d'une fiche selon sa position dans l'onglet",
                  fontsize=13, color=TEXTE, x=0.01, y=0.995, ha="left")
-    fig.tight_layout(rect=(0, 0, 1, 0.925))
+    fig.tight_layout(rect=(0, 0, 1, 0.905))
     fig.savefig(sortie, dpi=150)
     plt.close(fig)
 

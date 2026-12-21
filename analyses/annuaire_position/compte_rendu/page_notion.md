@@ -36,7 +36,7 @@ Les fiches de tête ne sont pas plus populaires ailleurs que celles des position
 
 ## 2. Onglet par onglet
 
-<image source="IMAGE:tranches_par_onglet.png">Pour chaque tranche de position : à gauche (bleu) les visiteurs venus de l'onglet, à droite ceux venus d'ailleurs, empilés par source.</image>
+<image source="IMAGE:tranches_par_onglet.png">Pour chaque tranche de position : à gauche (bleu) les visiteurs venus de l'onglet, à droite ceux venus d'ailleurs, empilés par source. En orange, la page principale de l'annuaire (sans onglet ni filtre) ; pour le panneau « Sans onglet », c'est la barre bleue.</image>
 
 | Onglet | Partenaires | Visiteurs venus de l'onglet | ρ (tous) | ρ jamais mis en avant (n) | ρ témoin hors annuaire, jamais mis en avant | Part des visiteurs, 12 premières cartes | Part des visiteurs, 48 premières cartes |
 |---|---|---|---|---|---|---|---|
@@ -66,23 +66,24 @@ Ce qu'on en lit :
 
 Répartition des visiteurs des fiches de chaque onglet arrivés par un autre chemin que l'onglet lui-même (utilisateurs distincts par source, additionnés).
 
-| Onglet | Venus de l'onglet | Venus d'ailleurs | Autres onglets de l'annuaire | Annuaire avec recherche, géoloc. ou filtres | Google et moteurs | E-mails | Site et app Elsee | Réseaux sociaux et autres sites | Accès direct |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Sans onglet | 352 | 4 743 | 33 % | 38 % | 7 % | 7 % | 5 % | 2 % | 8 % |
-| Thérapeutes | 104 | 1 148 | 4 % | 59 % | 14 % | 0 % | 7 % | 3 % | 12 % |
-| Marques (4 catégories) | 574 | 3 178 | 31 % | 39 % | 9 % | 6 % | 3 % | 4 % | 7 % |
-| Compléments alimentaires | 204 | 2 294 | 37 % | 37 % | 6 % | 6 % | 4 % | 3 % | 7 % |
-| Cosmétiques | 106 | 514 | 38 % | 37 % | 2 % | 9 % | 4 % | 0 % | 9 % |
-| Soins & protections | 54 | 550 | 39 % | 34 % | 5 % | 6 % | 1 % | 8 % | 6 % |
-| Matériel & santé connectée | 194 | 1 393 | 33 % | 34 % | 12 % | 8 % | 2 % | 4 % | 7 % |
-| Applications et programmes | 207 | 845 | 7 % | 36 % | 23 % | 16 % | 4 % | 2 % | 11 % |
-| Sports | 158 | 511 | 38 % | 37 % | 4 % | 8 % | 5 % | 2 % | 6 % |
-| Salons esthétiques / Centres bien-être | 138 | 244 | 8 % | 66 % | 2 % | 3 % | 8 % | 1 % | 11 % |
-| Salons + Sports | 96 | 955 | 43 % | 37 % | 3 % | 5 % | 5 % | 1 % | 6 % |
+| Onglet | Venus de l'onglet | Venus d'ailleurs | Page principale de l'annuaire (sans onglet ni filtre) | Autres onglets de l'annuaire | Annuaire avec recherche, géoloc. ou filtres | Google et moteurs | E-mails | Site et app Elsee | Réseaux sociaux et autres sites | Accès direct |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Sans onglet | 352 | 4 743 | — (c'est l'onglet étudié) | 33 % | 38 % | 7 % | 7 % | 5 % | 2 % | 8 % |
+| Thérapeutes | 104 | 1 148 | 4 % | 1 % | 59 % | 14 % | 0 % | 7 % | 3 % | 12 % |
+| Marques (4 catégories) | 574 | 3 178 | 7 % | 24 % | 39 % | 9 % | 6 % | 3 % | 4 % | 7 % |
+| Compléments alimentaires | 204 | 2 294 | 8 % | 29 % | 37 % | 6 % | 6 % | 4 % | 3 % | 7 % |
+| Cosmétiques | 106 | 514 | 4 % | 34 % | 37 % | 2 % | 9 % | 4 % | 0 % | 9 % |
+| Soins & protections | 54 | 550 | 6 % | 33 % | 34 % | 5 % | 6 % | 1 % | 8 % | 6 % |
+| Matériel & santé connectée | 194 | 1 393 | 5 % | 29 % | 34 % | 12 % | 8 % | 2 % | 4 % | 7 % |
+| Applications et programmes | 207 | 845 | 3 % | 3 % | 36 % | 23 % | 16 % | 4 % | 2 % | 11 % |
+| Sports | 158 | 511 | 13 % | 25 % | 37 % | 4 % | 8 % | 5 % | 2 % | 6 % |
+| Salons esthétiques / Centres bien-être | 138 | 244 | 1 % | 7 % | 66 % | 2 % | 3 % | 8 % | 1 % | 11 % |
+| Salons + Sports | 96 | 955 | 7 % | 36 % | 37 % | 3 % | 5 % | 5 % | 1 % | 6 % |
 
 Ce qu'on en lit :
 
-- <b>L'annuaire reste la première source, même hors de l'onglet</b> : environ trois visiteurs sur quatre arrivent par un autre onglet ou par l'annuaire avec une recherche, une géolocalisation ou un filtre. Exceptions : Thérapeutes et Salons (surtout par géolocalisation ou filtres) et Applications et programmes, où Google (23 %) et les e-mails (16 %) pèsent davantage.
+- <b>L'annuaire reste la première source, même hors de l'onglet</b> : environ trois visiteurs sur quatre arrivent par la page principale, un autre onglet ou l'annuaire avec une recherche, une géolocalisation ou un filtre. Exceptions : Thérapeutes et Salons (surtout par géolocalisation ou filtres) et Applications et programmes, où Google (23 %) et les e-mails (16 %) pèsent davantage.
+- <b>La page principale pèse peu pour les fiches d'un onglet</b> (1 à 8 % des visiteurs venus d'ailleurs, 13 % pour Sports). Ces visites vont surtout aux fiches des 12 premières positions de l'onglet (68 à 97 % selon l'onglet), qui sont aussi en tête de la page principale (même <code>ranking</code>) ; exceptions : Applications et programmes (35 %) et Thérapeutes (5 %, sur seulement 43 visiteurs). L'essentiel vient des autres onglets, surtout des sélections de plusieurs types produits.
 - <b>Ces visites venues d'autres pages de l'annuaire suivent aussi la position</b> (ρ entre −0,2 et −0,6 selon l'onglet) : le même <code>ranking</code> s'applique partout dans l'annuaire, donc un partenaire en tête d'un onglet l'est aussi ailleurs. C'est pour cela qu'elles ne sont pas comptées dans le témoin.
 - <b>Google est le témoin le plus propre, et il ne suit pas la position</b> : ρ entre −0,12 et +0,12 dans la plupart des onglets, non significatif (exceptions : Compléments alimentaires, −0,23 ; Salons, +0,32 sur 30 fiches, non significatif). Les partenaires bien placés ne sont pas plus cherchés sur Google que les autres : leur avance dans l'annuaire tient bien à leur place.
 - <b>Les e-mails et l'accès direct suivent en partie la position</b> (ρ souvent entre −0,2 et −0,6). Hypothèse à vérifier : les partenaires mis en avant dans l'annuaire seraient aussi ceux mis en avant dans les e-mails, et une partie de l'accès direct correspondrait à des liens d'e-mails sans page précédente. Si c'est le cas, le témoin « venus d'ailleurs » est en partie influencé par la mise en avant, et l'effet de position mesuré plus haut est plutôt sous-estimé.

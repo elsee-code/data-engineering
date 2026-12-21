@@ -66,6 +66,7 @@
      "util_hors_moy_30j": 2.3333333333333335,
      "part_avec_visite_onglet": 1.0,
      "sources_moy_30j": {
+      "page_principale": 0.0,
       "autres_onglets": 9.916666666666666,
       "annuaire_filtres": 4.5,
       "moteurs": 0.4583333333333333,
@@ -84,6 +85,7 @@
      "util_hors_moy_30j": 3.5416666666666665,
      "part_avec_visite_onglet": 1.0,
      "sources_moy_30j": {
+      "page_principale": 0.0,
       "autres_onglets": 8.541666666666666,
       "annuaire_filtres": 6.541666666666667,
       "moteurs": 1.4583333333333333,
@@ -102,6 +104,7 @@
      "util_hors_moy_30j": 3.1630936000131045,
      "part_avec_visite_onglet": 0.4444444444444444,
      "sources_moy_30j": {
+      "page_principale": 0.0,
       "autres_onglets": 4.582807099447967,
       "annuaire_filtres": 5.020592740019985,
       "moteurs": 0.2037037037037037,
@@ -120,6 +123,7 @@
      "util_hors_moy_30j": 4.16068222512033,
      "part_avec_visite_onglet": 0.03225806451612903,
      "sources_moy_30j": {
+      "page_principale": 0.0,
       "autres_onglets": 1.728876051085304,
       "annuaire_filtres": 4.095600294417458,
       "moteurs": 0.14516129032258066,
@@ -138,6 +142,7 @@
      "util_hors_moy_30j": 1.0064174542496043,
      "part_avec_visite_onglet": 0.07758620689655173,
      "sources_moy_30j": {
+      "page_principale": 0.0,
       "autres_onglets": 0.8577851268247072,
       "annuaire_filtres": 1.397129249926971,
       "moteurs": 0.2279094827586207,
@@ -156,6 +161,7 @@
      "util_hors_moy_30j": 0.554420261023193,
      "part_avec_visite_onglet": 0.07822685788787484,
      "sources_moy_30j": {
+      "page_principale": 0.0,
       "autres_onglets": 0.48469762732640126,
       "annuaire_filtres": 0.7182270707928889,
       "moteurs": 0.15523620935860732,
@@ -168,6 +174,11 @@
     }
    ],
    "sources_hors_onglet": {
+    "page_principale": {
+     "utilisateurs": 0,
+     "spearman": null,
+     "p": null
+    },
     "autres_onglets": {
      "utilisateurs": 1550,
      "spearman": -0.2225574515222394,
@@ -238,7 +249,8 @@
      "util_hors_moy_30j": 1.5511630639097744,
      "part_avec_visite_onglet": 0.4375,
      "sources_moy_30j": {
-      "autres_onglets": 0.3046875,
+      "page_principale": 0.1171875,
+      "autres_onglets": 0.1875,
       "annuaire_filtres": 1.8529722744360901,
       "moteurs": 0.0,
       "emails": 0.0,
@@ -256,7 +268,8 @@
      "util_hors_moy_30j": 1.2705592105263157,
      "part_avec_visite_onglet": 0.3125,
      "sources_moy_30j": {
-      "autres_onglets": 0.5357142857142857,
+      "page_principale": 0.5357142857142857,
+      "autres_onglets": 0.0,
       "annuaire_filtres": 2.4859257518796993,
       "moteurs": 0.4017857142857143,
       "emails": 0.0,
@@ -274,7 +287,8 @@
      "util_hors_moy_30j": 0.7766018306636155,
      "part_avec_visite_onglet": 0.30434782608695654,
      "sources_moy_30j": {
-      "autres_onglets": 0.06864988558352403,
+      "page_principale": 0.06864988558352403,
+      "autres_onglets": 0.0,
       "annuaire_filtres": 1.2104524480096561,
       "moteurs": 0.0,
       "emails": 0.04076086956521739,
@@ -292,7 +306,8 @@
      "util_hors_moy_30j": 0.25897907239819007,
      "part_avec_visite_onglet": 0.07692307692307693,
      "sources_moy_30j": {
-      "autres_onglets": 0.038461538461538464,
+      "page_principale": 0.028846153846153848,
+      "autres_onglets": 0.009615384615384616,
       "annuaire_filtres": 0.4206730769230769,
       "moteurs": 0.171875,
       "emails": 0.0,
@@ -310,7 +325,8 @@
      "util_hors_moy_30j": 0.3755238933309297,
      "part_avec_visite_onglet": 0.09734513274336283,
      "sources_moy_30j": {
-      "autres_onglets": 0.06133139470070184,
+      "page_principale": 0.048057058417516,
+      "autres_onglets": 0.01327433628318584,
       "annuaire_filtres": 0.4395533238615475,
       "moteurs": 0.15343344331041286,
       "emails": 0.004424778761061947,
@@ -328,7 +344,8 @@
      "util_hors_moy_30j": 0.16930368850006716,
      "part_avec_visite_onglet": 0.037275064267352186,
      "sources_moy_30j": {
-      "autres_onglets": 0.021741670646331427,
+      "page_principale": 0.019618053791519756,
+      "autres_onglets": 0.0021236168548116685,
       "annuaire_filtres": 0.32871620860954276,
       "moteurs": 0.06900795142663925,
       "emails": 0.001356755212796344,
@@ -340,10 +357,15 @@
     }
    ],
    "sources_hors_onglet": {
+    "page_principale": {
+     "utilisateurs": 43,
+     "spearman": -0.09535174473987389,
+     "p": 0.0025666779872214993
+    },
     "autres_onglets": {
-     "utilisateurs": 51,
-     "spearman": -0.11881032049030933,
-     "p": 0.00016857248707156372
+     "utilisateurs": 8,
+     "spearman": -0.0809699431723809,
+     "p": 0.010499501759628363
     },
     "annuaire_filtres": {
      "utilisateurs": 683,
@@ -410,7 +432,8 @@
      "util_hors_moy_30j": 4.416666666666667,
      "part_avec_visite_onglet": 1.0,
      "sources_moy_30j": {
-      "autres_onglets": 12.166666666666666,
+      "page_principale": 6.5,
+      "autres_onglets": 5.666666666666667,
       "annuaire_filtres": 8.916666666666666,
       "moteurs": 1.4166666666666667,
       "emails": 0.25,
@@ -428,7 +451,8 @@
      "util_hors_moy_30j": 5.6911764705882355,
      "part_avec_visite_onglet": 0.8333333333333334,
      "sources_moy_30j": {
-      "autres_onglets": 5.612745098039216,
+      "page_principale": 1.6666666666666667,
+      "autres_onglets": 3.9460784313725488,
       "annuaire_filtres": 7.661764705882352,
       "moteurs": 0.7083333333333334,
       "emails": 3.0612745098039214,
@@ -446,7 +470,8 @@
      "util_hors_moy_30j": 7.475548070467856,
      "part_avec_visite_onglet": 0.5757575757575758,
      "sources_moy_30j": {
-      "autres_onglets": 3.4834710743801653,
+      "page_principale": 0.17825311942959002,
+      "autres_onglets": 3.305217954950575,
       "annuaire_filtres": 5.653749102946964,
       "moteurs": 0.6082251082251081,
       "emails": 4.2184063708127875,
@@ -464,7 +489,8 @@
      "util_hors_moy_30j": 1.6747569084130827,
      "part_avec_visite_onglet": 0.8775510204081632,
      "sources_moy_30j": {
-      "autres_onglets": 1.9847995695453324,
+      "page_principale": 0.11259079903147699,
+      "autres_onglets": 1.8722087705138553,
       "annuaire_filtres": 2.9293208808947306,
       "moteurs": 0.5419501133786848,
       "emails": 0.2380952380952381,
@@ -482,7 +508,8 @@
      "util_hors_moy_30j": 1.8411764705882352,
      "part_avec_visite_onglet": 0.7647058823529411,
      "sources_moy_30j": {
-      "autres_onglets": 1.4529411764705882,
+      "page_principale": 0.052941176470588235,
+      "autres_onglets": 1.4,
       "annuaire_filtres": 2.2,
       "moteurs": 0.8823529411764706,
       "emails": 0.19411764705882353,
@@ -494,10 +521,15 @@
     }
    ],
    "sources_hors_onglet": {
+    "page_principale": {
+     "utilisateurs": 227,
+     "spearman": -0.5114471995420709,
+     "p": 4.007819852559704e-14
+    },
     "autres_onglets": {
-     "utilisateurs": 995,
-     "spearman": -0.5549343155209389,
-     "p": 8.068465280771359e-17
+     "utilisateurs": 768,
+     "spearman": -0.49529709072896116,
+     "p": 3.23716018244093e-13
     },
     "annuaire_filtres": {
      "utilisateurs": 1232,
@@ -564,7 +596,8 @@
      "util_hors_moy_30j": 3.9583333333333335,
      "part_avec_visite_onglet": 1.0,
      "sources_moy_30j": {
-      "autres_onglets": 13.583333333333334,
+      "page_principale": 5.75,
+      "autres_onglets": 7.833333333333333,
       "annuaire_filtres": 8.083333333333334,
       "moteurs": 1.0,
       "emails": 0.20833333333333334,
@@ -582,7 +615,8 @@
      "util_hors_moy_30j": 8.172268907563026,
      "part_avec_visite_onglet": 1.0,
      "sources_moy_30j": {
-      "autres_onglets": 5.546218487394959,
+      "page_principale": 1.0357142857142858,
+      "autres_onglets": 4.510504201680672,
       "annuaire_filtres": 7.985294117647058,
       "moteurs": 0.5357142857142857,
       "emails": 5.109243697478992,
@@ -600,7 +634,8 @@
      "util_hors_moy_30j": 4.132393187159922,
      "part_avec_visite_onglet": 0.896551724137931,
      "sources_moy_30j": {
-      "autres_onglets": 1.8499468753018449,
+      "page_principale": 0.11663286004056796,
+      "autres_onglets": 1.733314015261277,
       "annuaire_filtres": 3.6292861972375157,
       "moteurs": 0.6767925561029009,
       "emails": 1.290881869989375,
@@ -618,7 +653,8 @@
      "util_hors_moy_30j": 1.0957446808510638,
      "part_avec_visite_onglet": 0.3404255319148936,
      "sources_moy_30j": {
-      "autres_onglets": 2.265957446808511,
+      "page_principale": 0.07446808510638298,
+      "autres_onglets": 2.1914893617021276,
       "annuaire_filtres": 2.0851063829787235,
       "moteurs": 0.3404255319148936,
       "emails": 0.1595744680851064,
@@ -636,7 +672,8 @@
      "util_hors_moy_30j": 0.7894736842105263,
      "part_avec_visite_onglet": 0.2631578947368421,
      "sources_moy_30j": {
-      "autres_onglets": 1.3289473684210527,
+      "page_principale": 0.02631578947368421,
+      "autres_onglets": 1.3026315789473684,
       "annuaire_filtres": 1.9605263157894737,
       "moteurs": 0.35526315789473684,
       "emails": 0.039473684210526314,
@@ -648,10 +685,15 @@
     }
    ],
    "sources_hors_onglet": {
+    "page_principale": {
+     "utilisateurs": 182,
+     "spearman": -0.5797245357490063,
+     "p": 6.137987063449529e-14
+    },
     "autres_onglets": {
-     "utilisateurs": 855,
-     "spearman": -0.47841813370412023,
-     "p": 2.253074510077576e-09
+     "utilisateurs": 673,
+     "spearman": -0.4249402556484252,
+     "p": 1.667058338073924e-07
     },
     "annuaire_filtres": {
      "utilisateurs": 856,
@@ -718,7 +760,8 @@
      "util_hors_moy_30j": 5.993759792052415,
      "part_avec_visite_onglet": 1.0,
      "sources_moy_30j": {
-      "autres_onglets": 5.778971122347244,
+      "page_principale": 0.7124563808574277,
+      "autres_onglets": 5.066514741489817,
       "annuaire_filtres": 6.987764385415183,
       "moteurs": 0.2232142857142857,
       "emails": 3.2528886554621845,
@@ -736,7 +779,8 @@
      "util_hors_moy_30j": 1.25,
      "part_avec_visite_onglet": 1.0,
      "sources_moy_30j": {
-      "autres_onglets": 2.8333333333333335,
+      "page_principale": 0.08333333333333333,
+      "autres_onglets": 2.75,
       "annuaire_filtres": 3.1666666666666665,
       "moteurs": 0.3333333333333333,
       "emails": 0.0,
@@ -748,10 +792,15 @@
     }
    ],
    "sources_hors_onglet": {
+    "page_principale": {
+     "utilisateurs": 23,
+     "spearman": -0.5096033307474448,
+     "p": 0.01540796497523708
+    },
     "autres_onglets": {
-     "utilisateurs": 197,
-     "spearman": -0.47780652773587895,
-     "p": 0.02451200826318168
+     "utilisateurs": 174,
+     "spearman": -0.41631467944912703,
+     "p": 0.05394957598990864
     },
     "annuaire_filtres": {
      "utilisateurs": 190,
@@ -818,7 +867,8 @@
      "util_hors_moy_30j": 4.3844537815126055,
      "part_avec_visite_onglet": 0.6428571428571429,
      "sources_moy_30j": {
-      "autres_onglets": 5.0924369747899165,
+      "page_principale": 1.2058823529411764,
+      "autres_onglets": 3.8865546218487395,
       "annuaire_filtres": 5.9600840336134455,
       "moteurs": 0.17857142857142858,
       "emails": 2.5672268907563027,
@@ -836,7 +886,8 @@
      "util_hors_moy_30j": 2.9166666666666665,
      "part_avec_visite_onglet": 1.0,
      "sources_moy_30j": {
-      "autres_onglets": 3.125,
+      "page_principale": 0.041666666666666664,
+      "autres_onglets": 3.0833333333333335,
       "annuaire_filtres": 2.2083333333333335,
       "moteurs": 0.875,
       "emails": 0.0,
@@ -854,6 +905,7 @@
      "util_hors_moy_30j": 0.875,
      "part_avec_visite_onglet": 1.0,
      "sources_moy_30j": {
+      "page_principale": 0.0,
       "autres_onglets": 1.0,
       "annuaire_filtres": 0.625,
       "moteurs": 0.375,
@@ -866,10 +918,15 @@
     }
    ],
    "sources_hors_onglet": {
+    "page_principale": {
+     "utilisateurs": 34,
+     "spearman": -0.6847703118389254,
+     "p": 2.99318033931897e-05
+    },
     "autres_onglets": {
-     "utilisateurs": 216,
-     "spearman": -0.6037300030729394,
-     "p": 0.00041197226151745475
+     "utilisateurs": 182,
+     "spearman": -0.5572343810391441,
+     "p": 0.0013802302893530505
     },
     "annuaire_filtres": {
      "utilisateurs": 188,
@@ -936,7 +993,8 @@
      "util_hors_moy_30j": 9.900985962566846,
      "part_avec_visite_onglet": 0.75,
      "sources_moy_30j": {
-      "autres_onglets": 8.071189839572192,
+      "page_principale": 1.5625,
+      "autres_onglets": 6.508689839572192,
       "annuaire_filtres": 9.395889037433154,
       "moteurs": 0.90625,
       "emails": 6.738803475935828,
@@ -954,7 +1012,8 @@
      "util_hors_moy_30j": 1.9322033898305084,
      "part_avec_visite_onglet": 0.7692307692307693,
      "sources_moy_30j": {
-      "autres_onglets": 3.8970013037809648,
+      "page_principale": 0.27053455019556716,
+      "autres_onglets": 3.626466753585398,
       "annuaire_filtres": 3.707953063885267,
       "moteurs": 0.6538461538461539,
       "emails": 0.11538461538461539,
@@ -972,7 +1031,8 @@
      "util_hors_moy_30j": 4.375,
      "part_avec_visite_onglet": 1.0,
      "sources_moy_30j": {
-      "autres_onglets": 2.375,
+      "page_principale": 0.125,
+      "autres_onglets": 2.25,
       "annuaire_filtres": 2.5416666666666665,
       "moteurs": 2.125,
       "emails": 0.5208333333333334,
@@ -990,7 +1050,8 @@
      "util_hors_moy_30j": 1.75,
      "part_avec_visite_onglet": 0.8,
      "sources_moy_30j": {
-      "autres_onglets": 1.65,
+      "page_principale": 0.1,
+      "autres_onglets": 1.55,
       "annuaire_filtres": 3.25,
       "moteurs": 1.0,
       "emails": 0.25,
@@ -1002,10 +1063,15 @@
     }
    ],
    "sources_hors_onglet": {
+    "page_principale": {
+     "utilisateurs": 65,
+     "spearman": -0.38428392603008044,
+     "p": 0.0018745757484513535
+    },
     "autres_onglets": {
-     "utilisateurs": 464,
-     "spearman": -0.583091906558514,
-     "p": 5.313954680291851e-07
+     "utilisateurs": 399,
+     "spearman": -0.5793284826516792,
+     "p": 6.538930572251581e-07
     },
     "annuaire_filtres": {
      "utilisateurs": 474,
@@ -1072,7 +1138,8 @@
      "util_hors_moy_30j": 3.1905982905982904,
      "part_avec_visite_onglet": 0.4666666666666667,
      "sources_moy_30j": {
-      "autres_onglets": 0.5871794871794871,
+      "page_principale": 0.37692307692307686,
+      "autres_onglets": 0.21025641025641026,
       "annuaire_filtres": 2.147741147741148,
       "moteurs": 0.2717948717948718,
       "emails": 1.510989010989011,
@@ -1090,7 +1157,8 @@
      "util_hors_moy_30j": 4.713832214485839,
      "part_avec_visite_onglet": 0.75,
      "sources_moy_30j": {
-      "autres_onglets": 0.4902140472822045,
+      "page_principale": 0.31707875457875456,
+      "autres_onglets": 0.17313529270344993,
       "annuaire_filtres": 4.511948435925176,
       "moteurs": 0.07948036006546645,
       "emails": 2.525070621468927,
@@ -1108,7 +1176,8 @@
      "util_hors_moy_30j": 1.3125,
      "part_avec_visite_onglet": 0.875,
      "sources_moy_30j": {
-      "autres_onglets": 0.22916666666666666,
+      "page_principale": 0.08333333333333333,
+      "autres_onglets": 0.14583333333333334,
       "annuaire_filtres": 1.125,
       "moteurs": 0.7083333333333334,
       "emails": 0.020833333333333332,
@@ -1126,7 +1195,8 @@
      "util_hors_moy_30j": 0.3958333333333333,
      "part_avec_visite_onglet": 0.3958333333333333,
      "sources_moy_30j": {
-      "autres_onglets": 0.0625,
+      "page_principale": 0.010416666666666666,
+      "autres_onglets": 0.052083333333333336,
       "annuaire_filtres": 0.5208333333333334,
       "moteurs": 0.17708333333333334,
       "emails": 0.08333333333333333,
@@ -1144,7 +1214,8 @@
      "util_hors_moy_30j": 1.0625,
      "part_avec_visite_onglet": 0.18055555555555555,
      "sources_moy_30j": {
-      "autres_onglets": 0.006944444444444444,
+      "page_principale": 0.006944444444444444,
+      "autres_onglets": 0.0,
       "annuaire_filtres": 0.5138888888888888,
       "moteurs": 0.9444444444444444,
       "emails": 0.0,
@@ -1156,10 +1227,15 @@
     }
    ],
    "sources_hors_onglet": {
+    "page_principale": {
+     "utilisateurs": 29,
+     "spearman": -0.28440850277054547,
+     "p": 9.542764733063882e-05
+    },
     "autres_onglets": {
-     "utilisateurs": 55,
-     "spearman": -0.3723166700272634,
-     "p": 2.1040369732788926e-07
+     "utilisateurs": 26,
+     "spearman": -0.3143032630044452,
+     "p": 1.4709073780464425e-05
     },
     "annuaire_filtres": {
      "utilisateurs": 307,
@@ -1226,7 +1302,8 @@
      "util_hors_moy_30j": 0.25,
      "part_avec_visite_onglet": 0.9166666666666666,
      "sources_moy_30j": {
-      "autres_onglets": 4.875,
+      "page_principale": 2.5416666666666665,
+      "autres_onglets": 2.3333333333333335,
       "annuaire_filtres": 1.125,
       "moteurs": 0.125,
       "emails": 0.0,
@@ -1244,7 +1321,8 @@
      "util_hors_moy_30j": 3.0955613014436545,
      "part_avec_visite_onglet": 0.6666666666666666,
      "sources_moy_30j": {
-      "autres_onglets": 1.8708791208791207,
+      "page_principale": 0.14285714285714288,
+      "autres_onglets": 1.7280219780219779,
       "annuaire_filtres": 6.08074768368886,
       "moteurs": 0.16666666666666666,
       "emails": 0.6114253393665158,
@@ -1262,7 +1340,8 @@
      "util_hors_moy_30j": 0.37111111111111117,
      "part_avec_visite_onglet": 0.48,
      "sources_moy_30j": {
-      "autres_onglets": 0.3222222222222222,
+      "page_principale": 0.02,
+      "autres_onglets": 0.3022222222222222,
       "annuaire_filtres": 0.7266666666666667,
       "moteurs": 0.0,
       "emails": 0.0,
@@ -1280,7 +1359,8 @@
      "util_hors_moy_30j": 0.7560975609756098,
      "part_avec_visite_onglet": 0.43902439024390244,
      "sources_moy_30j": {
-      "autres_onglets": 0.2682926829268293,
+      "page_principale": 0.012195121951219513,
+      "autres_onglets": 0.25609756097560976,
       "annuaire_filtres": 0.5853658536585366,
       "moteurs": 0.14634146341463414,
       "emails": 0.43902439024390244,
@@ -1292,10 +1372,15 @@
     }
    ],
    "sources_hors_onglet": {
+    "page_principale": {
+     "utilisateurs": 66,
+     "spearman": -0.5631013689432924,
+     "p": 7.589556739054254e-09
+    },
     "autres_onglets": {
-     "utilisateurs": 195,
-     "spearman": -0.5971763914957792,
-     "p": 5.207498700781447e-10
+     "utilisateurs": 129,
+     "spearman": -0.571104039837071,
+     "p": 4.157084115062426e-09
     },
     "annuaire_filtres": {
      "utilisateurs": 189,
@@ -1362,7 +1447,8 @@
      "util_hors_moy_30j": 2.9083646616541357,
      "part_avec_visite_onglet": 0.9375,
      "sources_moy_30j": {
-      "autres_onglets": 0.7807017543859649,
+      "page_principale": 0.1832706766917293,
+      "autres_onglets": 0.5974310776942355,
       "annuaire_filtres": 5.178649749373433,
       "moteurs": 0.0625,
       "emails": 0.5476190476190476,
@@ -1380,7 +1466,8 @@
      "util_hors_moy_30j": 0.3333333333333333,
      "part_avec_visite_onglet": 1.0,
      "sources_moy_30j": {
-      "autres_onglets": 0.125,
+      "page_principale": 0.041666666666666664,
+      "autres_onglets": 0.08333333333333333,
       "annuaire_filtres": 1.9583333333333333,
       "moteurs": 0.08333333333333333,
       "emails": 0.0,
@@ -1398,6 +1485,7 @@
      "util_hors_moy_30j": 0.75,
      "part_avec_visite_onglet": 1.0,
      "sources_moy_30j": {
+      "page_principale": 0.0,
       "autres_onglets": 0.25,
       "annuaire_filtres": 5.0,
       "moteurs": 0.5,
@@ -1410,10 +1498,15 @@
     }
    ],
    "sources_hors_onglet": {
+    "page_principale": {
+     "utilisateurs": 3,
+     "spearman": -0.31484788989598056,
+     "p": 0.09014697184212368
+    },
     "autres_onglets": {
-     "utilisateurs": 19,
-     "spearman": -0.37075731277183527,
-     "p": 0.04369933034248405
+     "utilisateurs": 16,
+     "spearman": -0.37539860855765916,
+     "p": 0.04093156687224386
     },
     "annuaire_filtres": {
      "utilisateurs": 160,
@@ -1480,7 +1573,8 @@
      "util_hors_moy_30j": 0.25,
      "part_avec_visite_onglet": 0.9166666666666666,
      "sources_moy_30j": {
-      "autres_onglets": 5.833333333333333,
+      "page_principale": 2.5416666666666665,
+      "autres_onglets": 3.2916666666666665,
       "annuaire_filtres": 1.125,
       "moteurs": 0.125,
       "emails": 0.0,
@@ -1498,7 +1592,8 @@
      "util_hors_moy_30j": 4.3929747178700005,
      "part_avec_visite_onglet": 0.5294117647058824,
      "sources_moy_30j": {
-      "autres_onglets": 3.68082536658388,
+      "page_principale": 0.27333038478549315,
+      "autres_onglets": 3.4074949817983873,
       "annuaire_filtres": 7.69572754083772,
       "moteurs": 0.11764705882352941,
       "emails": 0.8881769902531149,
@@ -1516,7 +1611,8 @@
      "util_hors_moy_30j": 0.7824074074074074,
      "part_avec_visite_onglet": 0.5,
      "sources_moy_30j": {
-      "autres_onglets": 1.8958333333333333,
+      "page_principale": 0.041666666666666664,
+      "autres_onglets": 1.8541666666666667,
       "annuaire_filtres": 1.7361111111111114,
       "moteurs": 0.041666666666666664,
       "emails": 0.041666666666666664,
@@ -1534,6 +1630,7 @@
      "util_hors_moy_30j": 0.6226415094339622,
      "part_avec_visite_onglet": 0.24528301886792453,
      "sources_moy_30j": {
+      "page_principale": 0.0,
       "autres_onglets": 0.9245283018867925,
       "annuaire_filtres": 1.0,
       "moteurs": 0.10377358490566038,
@@ -1552,7 +1649,8 @@
      "util_hors_moy_30j": 0.21428571428571427,
      "part_avec_visite_onglet": 0.0,
      "sources_moy_30j": {
-      "autres_onglets": 0.21428571428571427,
+      "page_principale": 0.03571428571428571,
+      "autres_onglets": 0.17857142857142858,
       "annuaire_filtres": 0.42857142857142855,
       "moteurs": 0.17857142857142858,
       "emails": 0.0,
@@ -1564,10 +1662,15 @@
     }
    ],
    "sources_hors_onglet": {
+    "page_principale": {
+     "utilisateurs": 69,
+     "spearman": -0.5186928716322334,
+     "p": 1.2896534075300547e-09
+    },
     "autres_onglets": {
-     "utilisateurs": 414,
-     "spearman": -0.562654731863283,
-     "p": 2.2589292507652447e-11
+     "utilisateurs": 345,
+     "spearman": -0.5202712426649506,
+     "p": 1.126361234343018e-09
     },
     "annuaire_filtres": {
      "utilisateurs": 349,

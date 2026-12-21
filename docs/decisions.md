@@ -45,7 +45,8 @@ Compte rendu dans Notion, sous la page Eglantine.
   onglet ; seules les visites dont la page précédente est l'onglet sans recherche ni filtre sont
   rattachées à une position.
 - **Sources des visiteurs venus d'ailleurs que l'onglet** (demande d'Eglantine du 21 déc.) :
-  autres onglets, annuaire avec recherche/géoloc./filtres, moteurs, e-mails (utm_medium ou
+  page principale de l'annuaire (sans onglet ni filtre, distinguée à sa demande), autres onglets,
+  annuaire avec recherche/géoloc./filtres, moteurs, e-mails (utm_medium ou
   domaine d'envoi), site et app Elsee, réseaux sociaux, autres sites, accès direct. Classement par
   domaine de la page précédente puis `utm_medium` (`visites_fiches.sql`). Le témoin reste les
   seules visites hors annuaire.
