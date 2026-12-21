@@ -60,11 +60,12 @@ Le plus récent en haut.
     garde les 5 rubriques ;
   - **filtres `type=` et `specialities=`, valeur par valeur** : l'onglet Marques compte pour
     ses quatre catégories ;
-  - **une utilisation** : chaque valeur présente, chaque fois que la combinaison de filtres
-    change par rapport à la page de l'annuaire vue juste avant dans la visite (pas chaque page
-    vue avec le filtre), avec le nombre de personnes. Précision d'Eglantine : Soins &
-    protections déjà coché puis ajout de Cosmétiques = une utilisation de chacun (et non
-    seulement de Cosmétiques, comme dans la première version) ;
+  - **une utilisation = une valeur ajoutée** aux filtres par rapport à la page de
+    l'annuaire vue juste avant dans la visite (pas chaque page vue avec le filtre), avec le
+    nombre de personnes. Précision d'Eglantine : `type=Compléments` puis
+    `type=Compléments,Soins` = une utilisation de chacun, pas deux de Compléments. (Une
+    variante qui recomptait toutes les valeurs à chaque changement a été essayée puis
+    abandonnée après cette précision.) ;
   - **nouvelle page Apps Script**, séparée de celle du tunnel.
 
   - **`type=` : seulement les 8 types de l'annuaire** ; « Applications et programme »
@@ -74,7 +75,7 @@ Le plus récent en haut.
   améliorée, déjà active) ; noms des partenaires tirés du titre des pages. Fonction de table
   `elsee_funnel.annuaire` écrite et testée en simple requête (lecture seule) : 7 s et 200 Mo
   lus sur 60 jours. Règles : [`regles_annuaire.md`](regles_annuaire.md). Le 23 nov. – 20
-  déc. : 3 719 vues de fiches (1 166 personnes), 761 clics externes (317 personnes), 5 208
+  déc. : 3 719 vues de fiches (1 166 personnes), 761 clics externes (317 personnes), 3 648
   utilisations de filtres (786 personnes).
 
 ### 8 octobre 2026

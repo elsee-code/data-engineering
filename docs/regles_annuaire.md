@@ -46,14 +46,15 @@ Eglantine le 21 décembre 2026 (voir [`decisions.md`](decisions.md)).
   valeur compte à part. L'onglet Marques (quatre catégories à la fois) compte donc une
   utilisation pour Compléments alimentaires, Cosmétiques, Soins & protections et Matériel &
   santé connectée. L'ancienne valeur `type=Marques` vaut ces quatre catégories.
-- **Utilisation** : chaque fois que la combinaison de filtres (`type` et `specialities`
-  ensemble) d'une page vue de l'annuaire diffère de celle de la page de l'annuaire vue juste
-  avant dans la même visite (session GA4), **chaque valeur présente compte une utilisation**.
-  Exemples :
-  - Soins & protections déjà coché, ajout de Cosmétiques : une utilisation de chacun ;
-  - type Thérapeutes actif, ajout de la spécialité Endométriose : une utilisation de chacun ;
-  - retrait d'un filtre : une utilisation de chaque valeur restante ;
-  - recherche tapée, page suivante, retour depuis une fiche sans changer les filtres : rien.
+- **Utilisation** : une valeur présente sur une page vue de l'annuaire et absente de la page
+  de l'annuaire vue juste avant dans la même visite (session GA4) : **seules les valeurs
+  ajoutées comptent**. Exemples :
+  - `type=Compléments alimentaires`, puis `type=Compléments alimentaires,Soins & protections` :
+    une utilisation de Compléments alimentaires et une de Soins & protections ;
+  - type Thérapeutes actif, ajout de la spécialité Endométriose : une utilisation
+    d'Endométriose (Thérapeutes a déjà compté) ;
+  - recherche tapée, page suivante, retour depuis une fiche sans changer les filtres : rien ;
+  - filtre retiré puis remis : il compte à nouveau.
 
   Arriver sur l'annuaire par un lien qui contient déjà des filtres compte comme une
   utilisation de chacun.
