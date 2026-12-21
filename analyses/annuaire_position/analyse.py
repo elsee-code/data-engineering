@@ -3,6 +3,7 @@
 Entrées (produites par ordre_algolia.py et visites_fiches.sql) :
   ordre.csv    onglet, position actuelle, attributs de classement (ranking, network_new, date d'entrée)
   visites.csv  chemin de fiche, provenance (onglet de l'annuaire, autre filtre, hors annuaire, toutes),
+               source (annuaire, moteurs, e-mails, site Elsee, réseaux, autres sites, direct, toutes),
                vues, utilisateurs distincts (agrégats GA4, aucun identifiant)
 
 Méthode
@@ -12,7 +13,8 @@ Méthode
   la période. Un partenaire n'est compté que les jours où il était dans le réseau.
 - Visites : utilisateurs distincts arrivés sur la fiche depuis cet onglet (page précédente =
   l'annuaire avec ce seul filtre de type, sans recherche ni géolocalisation), ramenés à 30 jours de
-  présence. Pour comparaison : tous les visiteurs de la fiche, toutes provenances.
+  présence. Pour comparaison : tous les visiteurs de la fiche, toutes provenances, et les visiteurs
+  venus d'ailleurs que l'onglet, détaillés par source.
 - Mesure : corrélation de Spearman (sur les rangs, robuste aux fiches très vues), visites moyennes par
   tranche de position, et part des visites captée par les premières cartes.
 
@@ -58,11 +60,32 @@ TYPES_ONGLET = {
     "Salons esthétiques / Centres bien-être": frozenset(["Salons esthétiques / Centres bien-être"]),
     "Salons + Sports": frozenset(["Salons esthétiques / Centres bien-être", "Sports"]),
 }
+# Sources des visiteurs qui ne viennent pas de l'onglet étudié (ordre d'affichage).
+SOURCES = {
+    "autres_onglets": "Autres onglets de l'annuaire",
+    "annuaire_filtres": "Annuaire avec recherche, géoloc. ou filtres",
+    "moteurs": "Google et autres moteurs",
+    "emails": "E-mails",
+    "site_app_elsee": "Site et app Elsee",
+    "reseaux_sociaux": "Réseaux sociaux",
+    "autres_sites": "Autres sites",
+    "direct": "Accès direct (sans page précédente)",
+}
+# Regroupement pour le graphique (le tableau garde le détail).
+GROUPES = {
+    "Autres pages de l'annuaire": ["autres_onglets", "annuaire_filtres"],
+    "Google et moteurs": ["moteurs"],
+    "E-mails": ["emails"],
+    "Accès direct": ["direct"],
+    "Site Elsee, réseaux, autres sites": ["site_app_elsee", "reseaux_sociaux", "autres_sites"],
+}
 TRANCHES = [(1, 12), (13, 24), (25, 48), (49, 96), (97, 200), (201, 1000)]
 
 # Couleurs : palette de référence de la skill dataviz (créneaux 1 et 2, validés), encres de texte.
 BLEU, ORANGE, GRIS = "#257de0", "#f47230", "#9c9c9c"
 TEXTE, TEXTE2, GRILLE = "#191919", "#666666", "#e6e6e6"
+# Créneaux 2 à 6 de la palette de référence, dans l'ordre validé pour des barres empilées.
+COULEURS_GROUPES = ["#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17"]
 
 
 def provenance_vers_types(prov):
@@ -101,20 +124,41 @@ def charger_visites(chemin):
     par_onglet = defaultdict(lambda: defaultdict(int))  # types -> chemin -> utilisateurs (≈ somme)
     total = defaultdict(int)  # chemin -> utilisateurs distincts toutes provenances
     hors = defaultdict(int)  # chemin -> utilisateurs venus d'ailleurs que l'annuaire (témoin)
-    sources = defaultdict(int)  # provenance -> vues (pour le contexte)
+    sources = defaultdict(int)  # provenance ou source -> vues (pour le contexte)
+    detail = defaultdict(dict)  # chemin -> (provenance, source) -> utilisateurs distincts
     with open(chemin, encoding="utf-8") as f:
         for r in csv.DictReader(f):
             u, v = int(r["utilisateurs"]), int(r["vues"])
-            p = r["provenance"]
+            p, s = r["provenance"], r["source"]
             if p == "toutes":
                 total[r["chemin"]] = u
+                continue
+            if s != "toutes":
+                detail[r["chemin"]][(p, s)] = u
+                if p == "hors_annuaire":
+                    sources["hors_annuaire:" + s] += v
                 continue
             sources["onglet" if p.startswith("onglet:") else p] += v
             if p == "hors_annuaire":
                 hors[r["chemin"]] = u
             if p.startswith("onglet:"):
                 par_onglet[provenance_vers_types(p)][r["chemin"]] += u
-    return par_onglet, total, hors, sources
+    return par_onglet, total, hors, sources, detail
+
+
+def sources_hors_onglet(types, detail_fiche):
+    """Visiteurs d'une fiche venus d'ailleurs que l'onglet étudié, par source (utilisateurs
+    distincts par provenance et source, additionnés : un visiteur venu par deux chemins compte deux fois)."""
+    res = dict.fromkeys(SOURCES, 0)
+    for (p, s), u in detail_fiche.items():
+        if p.startswith("onglet:"):
+            if provenance_vers_types(p) != types:
+                res["autres_onglets"] += u
+        elif p == "annuaire_autre_filtre":
+            res["annuaire_filtres"] += u
+        else:
+            res[s] += u
+    return res
 
 
 def positions_moyennes(partenaires):
@@ -145,10 +189,12 @@ def spearman(x, y):
     if len(x) < 8:
         return None, None
     r = stats.spearmanr(x, y)
+    if np.isnan(r.statistic):  # série constante (aucun visiteur de cette source)
+        return None, None
     return float(r.statistic), float(r.pvalue)
 
 
-def analyser_onglet(nom, partenaires, visites_onglet, total, hors):
+def analyser_onglet(nom, types, partenaires, visites_onglet, total, hors, detail):
     positions_moyennes(partenaires)
     lignes = [p for p in partenaires if p["chemin"] and p["position_moyenne"] is not None
               and p["position_moyenne"] <= LIMITE_ALGOLIA]
@@ -159,6 +205,8 @@ def analyser_onglet(nom, partenaires, visites_onglet, total, hors):
         p["util_hors_30j"] = hors.get(p["chemin"], 0) * facteur
         p["util_onglet_30j"] = p["util_onglet"] * facteur
         p["util_total_30j"] = p["util_total"] * facteur
+        p["sources"] = sources_hors_onglet(types, detail.get(p["chemin"], {}))
+        p["sources_30j"] = {k: v * facteur for k, v in p["sources"].items()}
     pos = [p["position_moyenne"] for p in lignes]
     rho, pval = spearman(pos, [p["util_onglet_30j"] for p in lignes])
     rho_t, pval_t = spearman(pos, [p["util_total_30j"] for p in lignes])
@@ -180,7 +228,13 @@ def analyser_onglet(nom, partenaires, visites_onglet, total, hors):
             "util_total_moy_30j": float(np.mean([p["util_total_30j"] for p in dans])),
             "util_hors_moy_30j": float(np.mean([p["util_hors_30j"] for p in dans])),
             "part_avec_visite_onglet": float(np.mean([p["util_onglet"] > 0 for p in dans])),
+            "sources_moy_30j": {k: float(np.mean([p["sources_30j"][k] for p in dans])) for k in SOURCES},
         })
+    # Visiteurs venus d'ailleurs, par source : volume et lien avec la position dans l'onglet.
+    par_source = {}
+    for k in SOURCES:
+        rho_s, p_s = spearman(pos, [p["sources_30j"][k] for p in lignes])
+        par_source[k] = {"utilisateurs": sum(p["sources"][k] for p in lignes), "spearman": rho_s, "p": p_s}
     tot_onglet = sum(p["util_onglet"] for p in lignes)
     top = lambda k: sum(p["util_onglet"] for p in lignes if p["position_moyenne"] <= k)  # noqa: E731
     return {
@@ -197,6 +251,7 @@ def analyser_onglet(nom, partenaires, visites_onglet, total, hors):
         "spearman_hors": rho_h, "p_hors": pval_h,
         "spearman_hors_ranking0": rho_hn, "p_hors_ranking0": pval_hn,
         "tranches": tranches,
+        "sources_hors_onglet": par_source,
         "_lignes": lignes,
     }
 
@@ -289,12 +344,15 @@ def graphe_tranches(resultats, sortie):
         ts = r["tranches"]
         x = np.arange(len(ts))
         vals = [t["util_onglet_moy_30j"] for t in ts]
-        hors_v = [t["util_hors_moy_30j"] for t in ts]
         w = 0.38
-        ax.bar(x - w / 2 - 0.01, vals, w, color=BLEU, edgecolor="white", linewidth=2,
-               label="venus de l'onglet")
-        ax.bar(x + w / 2 + 0.01, hors_v, w, color=ORANGE, edgecolor="white", linewidth=2,
-               label="venus d'ailleurs (témoin)")
+        ax.bar(x - w / 2 - 0.01, vals, w, color=BLEU, edgecolor="white", linewidth=1,
+               label="Venus de l'onglet")
+        bas = np.zeros(len(ts))
+        for (groupe, cles), couleur in zip(GROUPES.items(), COULEURS_GROUPES):
+            h = np.array([sum(t["sources_moy_30j"][k] for k in cles) for t in ts])
+            ax.bar(x + w / 2 + 0.01, h, w, bottom=bas, color=couleur, edgecolor="white", linewidth=1,
+                   label=groupe)
+            bas += h
         ax.set_xticks(x, [t["tranche"] for t in ts], fontsize=8)
         style_axes(ax)
         titre = r["onglet"] if len(r["onglet"]) < 34 else r["onglet"][:32] + "…"
@@ -305,12 +363,15 @@ def graphe_tranches(resultats, sortie):
     for ax in list(axes.flat)[n:]:
         ax.axis("off")
     poignees, noms = axes.flat[0].get_legend_handles_labels()
-    fig.legend(poignees, noms, loc="upper right", frameon=False, fontsize=9, ncol=2)
+    fig.legend(poignees, noms, loc="upper left", bbox_to_anchor=(0.005, 0.952), frameon=False,
+               fontsize=9, ncol=6, handlelength=1.2)
+    fig.text(0.01, 0.972, "Pour chaque tranche : à gauche les visiteurs venus de l'onglet, à droite ceux "
+             "venus d'ailleurs, empilés par source", fontsize=10, color=TEXTE2, ha="left", va="top")
     fig.supxlabel("Position dans l'onglet (tranche, position moyenne sur la période)", color=TEXTE2, fontsize=10)
     fig.supylabel("Visiteurs par fiche et par 30 jours (moyenne)", color=TEXTE2, fontsize=10)
     fig.suptitle("Visiteurs d'une fiche selon sa position dans l'onglet",
-                 fontsize=13, color=TEXTE, x=0.01, ha="left")
-    fig.tight_layout(rect=(0, 0, 1, 0.97))
+                 fontsize=13, color=TEXTE, x=0.01, y=0.995, ha="left")
+    fig.tight_layout(rect=(0, 0, 1, 0.925))
     fig.savefig(sortie, dpi=150)
     plt.close(fig)
 
@@ -347,8 +408,8 @@ def graphe_nuage(r, sortie):
 def main(f_ordre, f_visites, f_visites_jour, dossier):
     os.makedirs(dossier, exist_ok=True)
     onglets = charger_ordre(f_ordre)
-    par_onglet, total, hors, sources = charger_visites(f_visites)
-    resultats = [analyser_onglet(nom, onglets[nom], par_onglet.get(types, {}), total, hors)
+    par_onglet, total, hors, sources, detail = charger_visites(f_visites)
+    resultats = [analyser_onglet(nom, types, onglets[nom], par_onglet.get(types, {}), total, hors, detail)
                  for nom, types in TYPES_ONGLET.items()]
     graphe_tranches(resultats, os.path.join(dossier, "tranches_par_onglet.png"))
     graphe_nuage(resultats[0], os.path.join(dossier, "nuage_sans_onglet.png"))
@@ -374,6 +435,12 @@ def main(f_ordre, f_visites, f_visites_jour, dossier):
         print(f"{r['onglet'][:30]:30} {r['partenaires_analyses']:4} {r['utilisateurs_depuis_onglet']:5} "
               f"{f(r['spearman_onglet']):>9} {f(r['spearman_ranking0']):>7} {f(r['spearman_hors']):>7} "
               f"{f(r['spearman_hors_ranking0']):>10} {r['part_top12'] or 0:6.0%} {r['part_top48'] or 0:6.0%}")
+    print("\nVisiteurs venus d'ailleurs que l'onglet : utilisateurs (ρ avec la position)")
+    print(f"{'onglet':30} " + " ".join(f"{k[:13]:>15}" for k in SOURCES))
+    for r in resultats:
+        ss = r["sources_hors_onglet"]
+        print(f"{r['onglet'][:30]:30} " + " ".join(
+            f"{ss[k]['utilisateurs']:6} ({f(ss[k]['spearman']):>5})" for k in SOURCES))
 
 if __name__ == "__main__":
     main(*sys.argv[1:5])

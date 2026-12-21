@@ -36,7 +36,7 @@ Les fiches de tête ne sont pas plus populaires ailleurs que celles des position
 
 ## 2. Onglet par onglet
 
-<image source="IMAGE:tranches_par_onglet.png">En bleu, les visiteurs venus de l'onglet ; en orange, ceux venus d'ailleurs (témoin).</image>
+<image source="IMAGE:tranches_par_onglet.png">Pour chaque tranche de position : à gauche (bleu) les visiteurs venus de l'onglet, à droite ceux venus d'ailleurs, empilés par source.</image>
 
 | Onglet | Partenaires | Visiteurs venus de l'onglet | ρ (tous) | ρ jamais mis en avant (n) | ρ témoin hors annuaire, jamais mis en avant | Part des visiteurs, 12 premières cartes | Part des visiteurs, 48 premières cartes |
 |---|---|---|---|---|---|---|---|
@@ -61,6 +61,31 @@ Ce qu'on en lit :
 - **Sports** et **Salons + Sports** : même schéma, plus modéré.
 - **Petits onglets** (Cosmétiques, Soins & protections, Salons, et Matériel en grande partie) : tout tient avant « Voir plus », et l'ordre n'a pas d'effet mesurable.
 - **Thérapeutes** : l'onglet sans filtre est très peu utilisé (104 visiteurs en 60 jours). Les thérapeutes sont trouvés par géolocalisation ou recherche, où l'ordre dépend d'autre chose. Conclusion fragile pour eux.
+
+### D'où viennent les visiteurs qui ne viennent pas de l'onglet
+
+Répartition des visiteurs des fiches de chaque onglet arrivés par un autre chemin que l'onglet lui-même (utilisateurs distincts par source, additionnés).
+
+| Onglet | Venus de l'onglet | Venus d'ailleurs | Autres onglets de l'annuaire | Annuaire avec recherche, géoloc. ou filtres | Google et moteurs | E-mails | Site et app Elsee | Réseaux sociaux et autres sites | Accès direct |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Sans onglet | 352 | 4 743 | 33 % | 38 % | 7 % | 7 % | 5 % | 2 % | 8 % |
+| Thérapeutes | 104 | 1 148 | 4 % | 59 % | 14 % | 0 % | 7 % | 3 % | 12 % |
+| Marques (4 catégories) | 574 | 3 178 | 31 % | 39 % | 9 % | 6 % | 3 % | 4 % | 7 % |
+| Compléments alimentaires | 204 | 2 294 | 37 % | 37 % | 6 % | 6 % | 4 % | 3 % | 7 % |
+| Cosmétiques | 106 | 514 | 38 % | 37 % | 2 % | 9 % | 4 % | 0 % | 9 % |
+| Soins & protections | 54 | 550 | 39 % | 34 % | 5 % | 6 % | 1 % | 8 % | 6 % |
+| Matériel & santé connectée | 194 | 1 393 | 33 % | 34 % | 12 % | 8 % | 2 % | 4 % | 7 % |
+| Applications et programmes | 207 | 845 | 7 % | 36 % | 23 % | 16 % | 4 % | 2 % | 11 % |
+| Sports | 158 | 511 | 38 % | 37 % | 4 % | 8 % | 5 % | 2 % | 6 % |
+| Salons esthétiques / Centres bien-être | 138 | 244 | 8 % | 66 % | 2 % | 3 % | 8 % | 1 % | 11 % |
+| Salons + Sports | 96 | 955 | 43 % | 37 % | 3 % | 5 % | 5 % | 1 % | 6 % |
+
+Ce qu'on en lit :
+
+- <b>L'annuaire reste la première source, même hors de l'onglet</b> : environ trois visiteurs sur quatre arrivent par un autre onglet ou par l'annuaire avec une recherche, une géolocalisation ou un filtre. Exceptions : Thérapeutes et Salons (surtout par géolocalisation ou filtres) et Applications et programmes, où Google (23 %) et les e-mails (16 %) pèsent davantage.
+- <b>Ces visites venues d'autres pages de l'annuaire suivent aussi la position</b> (ρ entre −0,2 et −0,6 selon l'onglet) : le même <code>ranking</code> s'applique partout dans l'annuaire, donc un partenaire en tête d'un onglet l'est aussi ailleurs. C'est pour cela qu'elles ne sont pas comptées dans le témoin.
+- <b>Google est le témoin le plus propre, et il ne suit pas la position</b> : ρ entre −0,12 et +0,12 dans la plupart des onglets, non significatif (exceptions : Compléments alimentaires, −0,23 ; Salons, +0,32 sur 30 fiches, non significatif). Les partenaires bien placés ne sont pas plus cherchés sur Google que les autres : leur avance dans l'annuaire tient bien à leur place.
+- <b>Les e-mails et l'accès direct suivent en partie la position</b> (ρ souvent entre −0,2 et −0,6). Hypothèse à vérifier : les partenaires mis en avant dans l'annuaire seraient aussi ceux mis en avant dans les e-mails, et une partie de l'accès direct correspondrait à des liens d'e-mails sans page précédente. Si c'est le cas, le témoin « venus d'ailleurs » est en partie influencé par la mise en avant, et l'effet de position mesuré plus haut est plutôt sous-estimé.
 
 ## 3. Même partenaire, deux positions : les nouveaux partenaires
 

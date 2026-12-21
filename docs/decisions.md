@@ -33,7 +33,7 @@ Non bloquantes pour l'étape 1.
 ## 2026-12-21 — Analyse ponctuelle : position dans l'annuaire et visites des fiches (Eglantine)
 
 Hors du projet tunnel, dans [`analyses/annuaire_position/`](../analyses/annuaire_position/).
-Compte rendu dans Notion (brouillon privé).
+Compte rendu dans Notion, sous la page Eglantine.
 
 - **Période : 60 jours** (22 oct. → 20 déc. 2026) au lieu d'un an demandé : l'export BigQuery
   est en bac à sable (60 jours glissants), PostHog ne suit le site que depuis octobre 2026, et
@@ -44,6 +44,11 @@ Compte rendu dans Notion (brouillon privé).
 - **Périmètre** : une analyse par onglet de `/lannuaire-des-partenaires-elsee` plus la page sans
   onglet ; seules les visites dont la page précédente est l'onglet sans recherche ni filtre sont
   rattachées à une position.
+- **Sources des visiteurs venus d'ailleurs que l'onglet** (demande d'Eglantine du 21 déc.) :
+  autres onglets, annuaire avec recherche/géoloc./filtres, moteurs, e-mails (utm_medium ou
+  domaine d'envoi), site et app Elsee, réseaux sociaux, autres sites, accès direct. Classement par
+  domaine de la page précédente puis `utm_medium` (`visites_fiches.sql`). Le témoin reste les
+  seules visites hors annuaire.
 - **Page Notion** : une première version a été créée avec un connecteur relié au compte d'une
   autre personne et reste dans son espace privé. Après reconnexion à hello@elsee.care, la page
   a été recréée sous HOME 100% ELSEE / ADMIN / RH / RH / Eglantine (choix d'Eglantine).

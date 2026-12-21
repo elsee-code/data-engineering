@@ -19,7 +19,7 @@ ALGOLIA_SEARCH_KEY=… python3 ordre_algolia.py ordre.csv
 
 # 2. Visites GA4 (garder seulement le tableau de la dernière instruction du script)
 bq query --project_id=ga4-chemin-form --use_legacy_sql=false --format=csv --max_rows=200000 \
-  < visites_fiches.sql | sed -n '/^chemin,provenance/,$p' > visites.csv
+  < visites_fiches.sql | sed -n '/^chemin,provenance,source/,$p' > visites.csv
 bq query --project_id=ga4-chemin-form --use_legacy_sql=false --format=csv --max_rows=200000 \
   < visites_fiches_par_jour.sql | sed -n '/^jour,chemin/,$p' > visites_par_jour.csv
 
