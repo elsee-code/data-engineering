@@ -62,6 +62,9 @@ Le plus récent en haut.
     avant dans la visite (pas chaque page vue avec le filtre), avec le nombre de personnes ;
   - **nouvelle page Apps Script**, séparée de celle du tunnel.
 
+  - **`type=` : seulement les 8 types de l'annuaire** ; « Applications et programme »
+    (1 utilisation, adresse avec une faute) est supprimé à la demande d'Eglantine.
+
   Données : clics externes = événement GA4 `click` avec `outbound = true` (mesure
   améliorée, déjà active) ; noms des partenaires tirés du titre des pages. Fonction de table
   `elsee_funnel.annuaire` écrite et testée en simple requête (lecture seule) : 7 s et 200 Mo

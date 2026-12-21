@@ -52,8 +52,11 @@ Eglantine le 21 décembre 2026 (voir [`decisions.md`](decisions.md)).
   le retirer puis le remettre compte deux fois. Arriver sur l'annuaire par un lien qui
   contient déjà le filtre compte comme une utilisation.
 - **Personnes** : personnes distinctes ayant utilisé la valeur sur la période.
-- Les valeurs sont affichées telles que le site les envoie (une faute dans une adresse
-  donne une ligne à part, par exemple « Applications et programme »).
+- **Type** : seules les 8 valeurs de l'annuaire comptent (Thérapeutes, Compléments
+  alimentaires, Cosmétiques, Soins & protections, Matériel & santé connectée, Applications et
+  programmes, Sports, Salons esthétiques / Centres bien-être). Une autre valeur (adresse avec
+  une faute, comme « Applications et programme ») est ignorée. Les spécialités sont
+  affichées telles que le site les envoie.
 
 ## 5. La page
 

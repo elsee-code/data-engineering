@@ -97,6 +97,11 @@ jetons AS (
               ['Compléments alimentaires', 'Cosmétiques', 'Soins & protections', 'Matériel & santé connectée'],
               [TRIM(s)])) AS x
   WHERE x != ''
+    -- type : seulement les 8 types de l'annuaire (une adresse avec une faute, comme
+    -- « Applications et programme », est ignorée)
+    AND (v.cle != 'type' OR x IN ('Thérapeutes', 'Compléments alimentaires', 'Cosmétiques', 'Soins & protections',
+                                  'Matériel & santé connectée', 'Applications et programmes', 'Sports',
+                                  'Salons esthétiques / Centres bien-être'))
 ),
 etats AS (
   SELECT a.jour, a.user_pseudo_id, a.session, a.rang, IFNULL(j.filtres, []) AS filtres
