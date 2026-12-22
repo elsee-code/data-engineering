@@ -19,12 +19,13 @@ l'historique Git : journal complet, brief initial et comptes rendus des étapes
 | 4. Alertes | Écrites et testées hors ligne ; installation du déclencheur à confirmer (section 6 de [`deploiement_apps_script.md`](deploiement_apps_script.md)) |
 | 5. Documentation | Faite (8 oct.) : [`README`](../README.md), [`regles.md`](regles.md), tri du dépôt |
 | Recette | À faire (voir ci-dessous) |
-| Annuaire (tableau de bord) | Fonction `elsee_funnel.annuaire` créée (21 déc.) ; page Apps Script à mettre en ligne par Eglantine |
+| Annuaire (tableau de bord) | Fonction `elsee_funnel.annuaire` à jour (22 déc. : filtres jobs, prestations, options) ; `Code.gs` et `Page.html` à recoller dans Apps Script |
 
 ## Questions ouvertes
 
-- **Annuaire** : mise en ligne du projet Apps Script par Eglantine
-  ([`deploiement_annuaire.md`](deploiement_annuaire.md)).
+- **Annuaire** : recoller `Code.gs` et `Page.html` dans le projet Apps Script et publier une
+  nouvelle version ([`deploiement_annuaire.md`](deploiement_annuaire.md)) ; libellés des options
+  (`new`, `remote`, `athome`, `network`, `reimbursment_percentage`) à confirmer.
 
 - **Recette** : comparer les arrivées du schéma aux explorations GA4 sur une
   période d'au moins 7 jours couverte par l'export (au plus tôt du 5 au 11
@@ -58,8 +59,10 @@ Le plus récent en haut.
   libellés. Nouvelle colonne « dont choisies sur la page » : sur 60 jours, 82 % des
   utilisations de `network` et 70 % de `new` viennent d'une adresse qui contenait déjà
   l'option en arrivant sur l'annuaire, contre 13 % pour `jobs` et 24 % pour les spécialités.
-  Les fiches, clics et totaux ne changent pas. Fonction BigQuery à remplacer (accord
-  demandé), `Code.gs` et `Page.html` à recoller ensuite.
+  Les fiches, clics et totaux ne changent pas. Fonction BigQuery remplacée avec l'accord
+  d'Eglantine (résultats identiques à la requête testée sur 60 jours, 3 103 lignes) ;
+  `Code.gs` et `Page.html` à recoller dans le projet Apps Script de l'annuaire. Libellés
+  des options à confirmer.
 
 - **Tableau de bord de l'annuaire des partenaires** (demande d'Eglantine) : page web à jour
   comme celle du tunnel, avec les 10 fiches les plus vues, l'utilisation des filtres et une
