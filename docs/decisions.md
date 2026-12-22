@@ -19,7 +19,7 @@ l'historique Git : journal complet, brief initial et comptes rendus des étapes
 | 4. Alertes | Écrites et testées hors ligne ; installation du déclencheur à confirmer (section 6 de [`deploiement_apps_script.md`](deploiement_apps_script.md)) |
 | 5. Documentation | Faite (8 oct.) : [`README`](../README.md), [`regles.md`](regles.md), tri du dépôt |
 | Recette | À faire (voir ci-dessous) |
-| Annuaire (tableau de bord) | Fonction `elsee_funnel.annuaire` à jour (22 déc. : filtres jobs, prestations, options) ; `Code.gs` et `Page.html` à recoller dans Apps Script |
+| Annuaire (tableau de bord) | Fonction `elsee_funnel.annuaire` en place : filtres jobs, prestations, options (22 déc.) ; version simplifiée à remplacer ; `Code.gs` et `Page.html` à recoller dans Apps Script |
 
 ## Questions ouvertes
 
@@ -48,6 +48,19 @@ l'historique Git : journal complet, brief initial et comptes rendus des étapes
 ## Historique des décisions
 
 Le plus récent en haut.
+
+### 22 décembre 2026
+
+- **Annuaire : fonction BigQuery simplifiée** (question d'Eglantine : « le code le plus
+  simple ? »). La fonction remettait ses comptages dans l'ancien format (vues et clics sur une
+  même ligne), avec un bloc de mise en forme, trois exclusions et un second regroupement ; elle
+  calculait aussi des totaux par rubrique et par jour que la page n'affiche pas. Elle renvoie
+  maintenant les comptages tels quels (colonnes mesure, groupe, cle, detail, jour, nombre,
+  personnes, nom) et `Code.gs` les range pour la page (`mettreEnForme_`, reprise telle quelle
+  par l'aperçu local). 109 lignes au lieu de 140, même rapidité (2 s sur 60 jours). La page
+  reçoit exactement les mêmes données sur 60 jours, 28 jours et une journée, et rien pour une
+  période sans données. Fonction à remplacer avec l'accord d'Eglantine, et `Code.gs` à recoller
+  juste après (format des colonnes changé).
 
 ### 21 décembre 2026
 

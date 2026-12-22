@@ -5,21 +5,21 @@
 -- Règles : docs/regles_annuaire.md.
 -- Exemple : SELECT * FROM `ga4-chemin-form.elsee_funnel.annuaire`(DATE '2026-12-14', DATE '2026-12-20')
 --
--- Lignes renvoyées (genre, categorie, cle, libelle, jour, vues, personnes, clics, personnes_clic) :
---   fiche  : une fiche partenaire (categorie = rubrique, cle = chemin, libelle = nom du partenaire) :
---            vues, personnes, clics vers des liens externes, personnes ayant cliqué
---   lien   : clics vers un site externe depuis une fiche (cle = chemin, libelle = domaine du lien)
---   filtre : un filtre de l'annuaire (categorie = paramètre de l'adresse : type, specialities, jobs,
---            prestations, new, remote, athome, network, reimbursment_percentage ; cle = valeur) :
---            vues = utilisations (ajouts du filtre), personnes
---   filtre_page : la même chose, seulement pour les filtres choisis sur la page de l'annuaire (pas
---            ceux déjà présents dans l'adresse en arrivant sur l'annuaire)
---   total  : totaux de la période (categorie = rubrique de fiches, « fiches » pour toutes, ou
---            « filtres ») ; jour renseigné : le même total, jour par jour (courbes)
+-- Lignes renvoyées (mesure, groupe, cle, detail, jour, nombre, personnes, nom) : les comptages tels
+-- quels, mis en forme pour la page par Code.gs (mettreEnForme_).
+--   mesure : vue (page vue d'une fiche), clic (clic vers un lien externe depuis une fiche),
+--            filtre (utilisation d'un filtre de l'annuaire)
+--   groupe : rubrique de la fiche (praticiens, marques…) ou paramètre du filtre (type, specialities,
+--            jobs, prestations, new, remote, athome, network, reimbursment_percentage) ; vide = tous
+--   cle    : chemin de la fiche ou valeur du filtre ; vide = toutes
+--   detail : domaine du lien (clics) ; « page » ou « arrivee » (filtres : choisi sur la page de
+--            l'annuaire, ou déjà dans l'adresse en arrivant dessus) ; vide = tous
+--   jour   : vide = toute la période (sinon : total du jour, pour les courbes)
+--   nombre, personnes : événements et personnes distinctes ; nom : nom du partenaire (fiches)
 --
 -- Rapidité : chaque bloc (WITH) n'est lu qu'une fois, car BigQuery recalcule un bloc à chaque
 -- lecture. L'export GA4 est donc lu une seule fois, réduit tout de suite aux pages utiles, et tous
--- les comptages sont faits en un seul GROUP BY (GROUPING SETS), mis en forme à la fin.
+-- les comptages sont faits en un seul GROUP BY (GROUPING SETS).
 CREATE OR REPLACE TABLE FUNCTION `ga4-chemin-form.elsee_funnel.annuaire`(date_debut DATE, date_fin DATE) AS (
 WITH
 -- 1. L'export, lu une fois : pages vues et clics des fiches partenaires et de l'annuaire
@@ -93,70 +93,39 @@ filtres AS (
 --    valeur présente sur une page de l'annuaire et absente de la page de l'annuaire vue juste avant
 --    dans la même visite (seules les valeurs ajoutées comptent : type=A puis type=A,B compte une
 --    utilisation de A et une de B). Sur la première page de l'annuaire de la visite, les filtres étaient
---    déjà dans l'adresse en arrivant (lien, onglet du menu, e-mail…) : ils comptent, mais à part (d).
+--    déjà dans l'adresse en arrivant (lien, onglet du menu, e-mail…) : detail = arrivee, sinon page.
 faits AS (
   SELECT f.jour, f.user_pseudo_id, x.*
   FROM filtres f,
     UNNEST(IF(f.genre = 'annuaire',
       ARRAY(SELECT AS STRUCT 'filtre' AS g, SPLIT(v, '\t')[OFFSET(0)] AS a, SPLIT(v, '\t')[OFFSET(1)] AS b,
-                             -- choisi sur la page de l'annuaire, ou déjà dans l'adresse en arrivant dessus
                              IF(f.avant IS NULL, 'arrivee', 'page') AS d, CAST(NULL AS STRING) AS titre, CAST(NULL AS INT64) AS ts
             FROM UNNEST(f.valeurs) AS v WHERE v NOT IN UNNEST(IFNULL(f.avant, []))),
       [STRUCT(f.genre AS g, f.rubrique AS a, f.chemin AS b, IF(f.genre = 'clic', f.domaine, NULL) AS d,
               IF(f.genre = 'vue', f.titre, NULL) AS titre, f.event_timestamp AS ts)])) AS x
 ),
--- 4. Tous les comptages en un seul passage
+-- 4. Tous les comptages en un seul passage : par fiche ou valeur de filtre, par domaine de lien ou
+--    origine du filtre, par rubrique ou paramètre, en tout, et en tout par jour
 comptes AS (
-  SELECT g, a, b, d, jour,
-    GROUPING(a) AS sans_a, GROUPING(b) AS sans_b, GROUPING(d) AS sans_d, GROUPING(jour) AS sans_jour,
-    COUNT(*) AS n, COUNT(DISTINCT user_pseudo_id) AS personnes,
+  SELECT g, a, b, d, jour, COUNT(*) AS nombre, COUNT(DISTINCT user_pseudo_id) AS personnes,
     ARRAY_AGG(titre IGNORE NULLS ORDER BY ts DESC LIMIT 1)[SAFE_OFFSET(0)] AS titre
   FROM faits
-  GROUP BY GROUPING SETS ((g, a, b), (g, a, b, d), (g, a), (g), (g, a, jour), (g, jour))
-),
--- 5. Mise en forme : une ligne par fiche (vues et clics réunis), par lien, par filtre, par total
-lignes AS (
-  SELECT
-    CASE
-      WHEN sans_jour = 0 OR sans_a = 1 OR (sans_b = 1 AND g != 'filtre') THEN 'total'
-      WHEN sans_d = 0 AND g = 'filtre' THEN 'filtre_page'
-      WHEN sans_d = 0 THEN 'lien'
-      WHEN g = 'filtre' THEN 'filtre'
-      ELSE 'fiche'
-    END AS genre,
-    CASE WHEN sans_a = 1 THEN IF(g = 'filtre', 'filtres', 'fiches') ELSE a END AS categorie,
-    IF(sans_b = 1, NULL, b) AS cle,
-    IF(sans_d = 1, NULL, d) AS domaine,
-    IF(sans_jour = 1, NULL, jour) AS jour,
-    g, n, personnes, titre
-  FROM comptes
-  WHERE NOT (g = 'vue' AND sans_d = 0 AND sans_b = 0)      -- (g, a, b, d) ne sert qu'aux clics
-    AND NOT (g = 'filtre' AND sans_d = 0 AND d = 'arrivee') -- seule la part « sur la page » est gardée
-    AND NOT (g = 'filtre' AND sans_a = 0 AND sans_b = 1)   -- pas de total par paramètre de filtre
+  GROUP BY GROUPING SETS ((g, a, b), (g, a, b, d), (g, a), (g), (g, jour))
+  HAVING NOT (g = 'vue' AND GROUPING(d) = 0) -- les vues n'ont pas de détail : ligne en double
 )
-SELECT genre, categorie, cle,
-  CASE genre
-    WHEN 'lien' THEN domaine
-    WHEN 'fiche' THEN COALESCE(NULLIF(TRIM(CASE categorie
-        WHEN 'praticiens' THEN REGEXP_EXTRACT(titre, r'^(.*?)\s*\|\s*rembours')
-        WHEN 'marques' THEN REGEXP_EXTRACT(titre, r'(?i)^Elsee rembourse\s+(.*?)\s*\(minimum')
-        WHEN 'programme' THEN REGEXP_EXTRACT(titre, r'(?i)^Remboursement\s+(.*?)\s+avec elsee')
-        WHEN 'annuaire-du-sport' THEN REGEXP_EXTRACT(titre, r'(?i)^Le sport chez\s+(.*?)\s+rembours')
-        -- ces titres répètent souvent le nom (« Primal Moves Primal Moves ») : on n'en garde qu'un
-        WHEN 'salles-de-sport' THEN (SELECT IF(MOD(LENGTH(x), 2) = 1 AND SUBSTR(x, DIV(LENGTH(x) + 1, 2), 1) = ' '
-                                                 AND SUBSTR(x, 1, DIV(LENGTH(x) - 1, 2)) = SUBSTR(x, DIV(LENGTH(x) + 3, 2)),
-                                               SUBSTR(x, 1, DIV(LENGTH(x) - 1, 2)), x)
-                                     FROM UNNEST([REGEXP_EXTRACT(titre, r'(?i)^Vos cours de sports? chez\s+(.*?)\s+rembours')]) AS x)
-      END), ''), INITCAP(REPLACE(REGEXP_EXTRACT(cle, r'/([^/]+)$'), '-', ' ')))
-  END AS libelle,
-  jour, vues, personnes, clics, personnes_clic
-FROM (
-  SELECT genre, categorie, cle, domaine, jour, MAX(titre) AS titre,
-    IF(genre = 'lien', NULL, SUM(IF(g IN ('vue', 'filtre'), n, 0))) AS vues,
-    IF(genre = 'lien', NULL, SUM(IF(g IN ('vue', 'filtre'), personnes, 0))) AS personnes,
-    IF(genre IN ('filtre', 'filtre_page') OR categorie = 'filtres', NULL, SUM(IF(g = 'clic', n, 0))) AS clics,
-    IF(genre IN ('filtre', 'filtre_page') OR categorie = 'filtres', NULL, SUM(IF(g = 'clic', personnes, 0))) AS personnes_clic
-  FROM lignes
-  GROUP BY genre, categorie, cle, domaine, jour
-)
+-- 5. Nom du partenaire : titre de la dernière page vue de la fiche, sans le texte commun à la
+--    rubrique ; à défaut, le dernier segment du chemin
+SELECT g AS mesure, a AS groupe, b AS cle, d AS detail, jour, nombre, personnes,
+  IF(g != 'filtre' AND b IS NOT NULL AND d IS NULL, COALESCE(NULLIF(TRIM(CASE a
+      WHEN 'praticiens' THEN REGEXP_EXTRACT(titre, r'^(.*?)\s*\|\s*rembours')
+      WHEN 'marques' THEN REGEXP_EXTRACT(titre, r'(?i)^Elsee rembourse\s+(.*?)\s*\(minimum')
+      WHEN 'programme' THEN REGEXP_EXTRACT(titre, r'(?i)^Remboursement\s+(.*?)\s+avec elsee')
+      WHEN 'annuaire-du-sport' THEN REGEXP_EXTRACT(titre, r'(?i)^Le sport chez\s+(.*?)\s+rembours')
+      -- ces titres répètent souvent le nom (« Primal Moves Primal Moves ») : on n'en garde qu'un
+      WHEN 'salles-de-sport' THEN (SELECT IF(MOD(LENGTH(x), 2) = 1 AND SUBSTR(x, DIV(LENGTH(x) + 1, 2), 1) = ' '
+                                               AND SUBSTR(x, 1, DIV(LENGTH(x) - 1, 2)) = SUBSTR(x, DIV(LENGTH(x) + 3, 2)),
+                                             SUBSTR(x, 1, DIV(LENGTH(x) - 1, 2)), x)
+                                   FROM UNNEST([REGEXP_EXTRACT(titre, r'(?i)^Vos cours de sports? chez\s+(.*?)\s+rembours')]) AS x)
+    END), ''), INITCAP(REPLACE(REGEXP_EXTRACT(b, r'/([^/]+)$'), '-', ' '))), NULL) AS nom
+FROM comptes
 )

@@ -3,8 +3,8 @@
 //
 // Remplace google.script.run par des réponses fixes, lues dans un fichier CSV
 // d'agrégats (aucun identifiant de personne) tel que le renvoie :
-//   bq query --format=csv --max_rows=200000 "SELECT genre, categorie, cle, libelle,
-//     FORMAT_DATE('%F', jour) AS jour, vues, personnes, clics, personnes_clic
+//   bq query --format=csv --max_rows=200000 "SELECT mesure, groupe, cle, detail,
+//     FORMAT_DATE('%F', jour) AS jour, nombre, personnes, nom
 //     FROM \`ga4-chemin-form.elsee_funnel.annuaire\`(DATE '…', DATE '…')"
 //
 // Usage : node scripts/apercu_annuaire.mjs agregats.csv premier-jour dernier-jour sortie.html
@@ -42,22 +42,10 @@ function lireCsv(texte) {
   return lignes;
 }
 
-// Même mise en forme que lireAnnuaire (Code.gs).
-const lignes = lireCsv(readFileSync(csv, "utf8").trim()).slice(1);
-const n = (v) => (v === "" ? null : Number(v));
-const de = (genre) => lignes.filter((l) => l[0] === genre);
-const donnees = {
-  debut: premierJour,
-  fin: dernierJour,
-  calculeLe: new Date().toISOString(),
-  fiches: de("fiche").map((l) => [l[1], l[2], l[3], n(l[5]), n(l[6]), n(l[7]), n(l[8])]),
-  liens: de("lien").map((l) => [l[2], l[3], n(l[7]), n(l[8])]),
-  filtres: de("filtre").map((l) => {
-    const page = de("filtre_page").find((x) => x[1] === l[1] && x[2] === l[2]);
-    return [l[1], l[2], n(l[5]), n(l[6]), page ? n(page[5]) : 0, page ? n(page[6]) : 0];
-  }),
-  totaux: de("total").map((l) => [l[1], l[4] || null, n(l[5]), n(l[6]), n(l[7]), n(l[8])]),
-};
+// Même mise en forme que lireAnnuaire : la fonction mettreEnForme_ de Code.gs elle-même.
+const mettreEnForme = new Function(readFileSync(join(racine, "apps-script-annuaire/Code.gs"), "utf8") + "; return mettreEnForme_;")();
+const lignes = lireCsv(readFileSync(csv, "utf8").trim()).slice(1).map((l) => l.map((v) => (v === "" ? null : v)));
+const donnees = Object.assign({ debut: premierJour, fin: dernierJour, calculeLe: new Date().toISOString() }, mettreEnForme(lignes));
 const etat = {
   premierJour,
   dernierJour,

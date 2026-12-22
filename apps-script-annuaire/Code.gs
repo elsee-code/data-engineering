@@ -19,7 +19,7 @@ const FUSEAU = 'Europe/Paris';
 const DUREE_CACHE_ETAT = 15 * 60; // secondes
 const DUREE_CACHE_ANNUAIRE = 6 * 60 * 60; // le maximum permis par CacheService
 const PERIODE_MAX_JOURS = 400;
-const VERSION_CALCUL = '2'; // à changer quand la fonction BigQuery change : vide le cache
+const VERSION_CALCUL = '3'; // à changer quand la fonction BigQuery change : vide le cache
 
 /** Page d'accueil de l'application web. */
 function doGet() {
@@ -65,12 +65,7 @@ function etatDonnees_() {
 
 /**
  * Chiffres de l'annuaire du jour debut au jour fin (inclus), au format AAAA-MM-JJ.
- * fiches  : [rubrique, chemin, nom, vues, personnes, clics, personnes_clic]
- * liens   : [chemin, domaine, clics, personnes_clic]
- * filtres : [paramètre (type, specialities, jobs, prestations, new, remote, athome, network,
- *            reimbursment_percentage), valeur, utilisations, personnes,
- *            utilisations choisies sur la page, personnes correspondantes]
- * totaux  : [categorie, jour (null = toute la période), vues, personnes, clics, personnes_clic]
+ * Voir mettreEnForme_ pour le contenu.
  */
 function lireAnnuaire(debut, fin) {
   verifierAcces_();
@@ -80,24 +75,58 @@ function lireAnnuaire(debut, fin) {
   let resultat = lireCache_(cle);
   if (!resultat) {
     const lignes = requete_(
-      'SELECT genre, categorie, cle, libelle, FORMAT_DATE(\'%F\', jour), vues, personnes, clics, personnes_clic\n' +
+      "SELECT mesure, groupe, cle, detail, FORMAT_DATE('%F', jour), nombre, personnes, nom\n" +
         'FROM ' + FONCTION + '(@debut, @fin)',
       [parametreDate_('debut', debut), parametreDate_('fin', fin)]
     );
-    const n = (v) => (v === null || v === undefined ? null : Number(v));
-    const de = (genre) => lignes.filter((l) => l[0] === genre);
-    resultat = {
-      debut: debut,
-      fin: fin,
-      calculeLe: new Date().toISOString(),
-      fiches: de('fiche').map((l) => [l[1], l[2], l[3], n(l[5]), n(l[6]), n(l[7]), n(l[8])]),
-      liens: de('lien').map((l) => [l[2], l[3], n(l[7]), n(l[8])]),
-      filtres: filtres_(de('filtre'), de('filtre_page')),
-      totaux: de('total').map((l) => [l[1], l[4], n(l[5]), n(l[6]), n(l[7]), n(l[8])]),
-    };
+    resultat = Object.assign({ debut: debut, fin: fin, calculeLe: new Date().toISOString() }, mettreEnForme_(lignes));
     ecrireCache_(cle, resultat, DUREE_CACHE_ANNUAIRE);
   }
   return resultat;
+}
+
+/**
+ * Range les comptages de la fonction BigQuery (lignes [mesure, groupe, cle, detail, jour,
+ * nombre, personnes, nom]) pour la page :
+ * fiches  : [rubrique, chemin, nom, vues, personnes, clics, personnes_clic]
+ * liens   : [chemin, domaine, clics, personnes_clic]
+ * filtres : [paramètre, valeur, utilisations, personnes, utilisations choisies sur la page,
+ *            personnes correspondantes]
+ * totaux  : [categorie (rubrique, « fiches » pour toutes, « filtres »), jour (null = toute la
+ *            période), vues ou utilisations, personnes, clics, personnes_clic]
+ */
+function mettreEnForme_(lignes) {
+  const fiches = {};
+  const filtres = {};
+  const totaux = {};
+  const liens = [];
+  const ligne = (table, cle, vide) => (table[cle] = table[cle] || vide.slice());
+  for (const l of lignes) {
+    const [mesure, groupe, cle, detail, jour] = l;
+    const nombre = Number(l[5]);
+    const personnes = Number(l[6]);
+    const clic = mesure === 'clic';
+    if (cle === null && detail === null) {
+      // total : par rubrique ou en tout (fiches), en tout (filtres), sur la période ou par jour
+      if (mesure === 'filtre' && groupe !== null) continue;
+      const categorie = mesure === 'filtre' ? 'filtres' : groupe || 'fiches';
+      const t = ligne(totaux, categorie + '|' + jour, [categorie, jour, 0, 0, mesure === 'filtre' ? null : 0, mesure === 'filtre' ? null : 0]);
+      t[clic ? 4 : 2] = nombre;
+      t[clic ? 5 : 3] = personnes;
+    } else if (mesure === 'filtre') {
+      if (detail === 'arrivee') continue;
+      const f = ligne(filtres, groupe + '\t' + cle, [groupe, cle, 0, 0, 0, 0]);
+      f[detail === 'page' ? 4 : 2] = nombre;
+      f[detail === 'page' ? 5 : 3] = personnes;
+    } else if (detail !== null) {
+      liens.push([cle, detail, nombre, personnes]);
+    } else {
+      const f = ligne(fiches, cle, [groupe, cle, null, 0, 0, 0, 0]);
+      if (clic) { f[5] = nombre; f[6] = personnes; } else { f[3] = nombre; f[4] = personnes; }
+      if (!clic || f[2] === null) f[2] = l[7]; // le nom vient de la vue (à défaut, du chemin)
+    }
+  }
+  return { fiches: Object.values(fiches), liens: liens, filtres: Object.values(filtres), totaux: Object.values(totaux) };
 }
 
 /**
@@ -114,14 +143,6 @@ function testerInstallation() {
     (total ? total[2] : 0) + ' vues, ' + (total ? total[4] : 0) + ' clics vers des sites partenaires, ' +
     r.filtres.length + ' filtres utilisés.');
   console.log('Installation correcte.');
-}
-
-/** Réunit les utilisations de chaque filtre et la part choisie sur la page de l'annuaire. */
-function filtres_(tous, surLaPage) {
-  const n = (v) => (v === null || v === undefined ? 0 : Number(v));
-  const page = {};
-  for (const l of surLaPage) page[l[1] + '\t' + l[2]] = [n(l[5]), n(l[6])];
-  return tous.map((l) => [l[1], l[2], n(l[5]), n(l[6])].concat(page[l[1] + '\t' + l[2]] || [0, 0]));
 }
 
 // ---------------------------------------------------------------------------
