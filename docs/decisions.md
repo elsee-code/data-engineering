@@ -19,7 +19,7 @@ l'historique Git : journal complet, brief initial et comptes rendus des étapes
 | 4. Alertes | Écrites et testées hors ligne ; installation du déclencheur à confirmer (section 6 de [`deploiement_apps_script.md`](deploiement_apps_script.md)) |
 | 5. Documentation | Faite (8 oct.) : [`README`](../README.md), [`regles.md`](regles.md), tri du dépôt |
 | Recette | À faire (voir ci-dessous) |
-| Annuaire (tableau de bord) | Fonction `elsee_funnel.annuaire` en place : filtres jobs, prestations, options (22 déc.) ; version simplifiée avec usage de l'annuaire et provenance des vues (23 déc.) à remplacer ; `Code.gs` et `Page.html` à recoller dans Apps Script |
+| Annuaire (tableau de bord) | Fonction `elsee_funnel.annuaire` à jour (23 déc. : usage de l'annuaire, provenance des vues) ; `Code.gs` et `Page.html` à recoller dans Apps Script |
 
 ## Questions ouvertes
 
@@ -74,6 +74,10 @@ Le plus récent en haut.
 - **Annuaire : tuile « Utilisations de filtres » retirée** (demande d'Eglantine). La fonction
   ne calcule plus les totaux de filtres (en tout, par paramètre, par jour), devenus inutiles ;
   le détail par valeur ne change pas.
+- **Annuaire : fonction BigQuery remplacée** avec l'accord d'Eglantine (simplification,
+  usage de l'annuaire, provenance des vues, sans totaux de filtres). Résultats identiques à la
+  requête testée sur 60 jours (6 470 lignes) et 28 jours (3 474 lignes). Reste : recoller
+  `Code.gs` et `Page.html` dans le projet Apps Script et publier une nouvelle version.
 
 ### 22 décembre 2026
 
