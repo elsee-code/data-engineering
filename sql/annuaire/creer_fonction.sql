@@ -66,26 +66,25 @@ evenements AS (
   WHERE chemin = '/lannuaire-des-partenaires-elsee'
      OR REGEXP_CONTAINS(chemin, r'^/(praticiens|marques|programme|annuaire-du-sport|salles-de-sport)/[^/]+$')
 ),
--- 2. Filtres de chaque page de l'annuaire (type, specialities, jobs, prestations et les options
---    new, remote, athome, network, reimbursment_percentage), et ceux de la page de l'annuaire
---    vue juste avant dans la visite. Valeurs décodées (%C3%A9 → é, + → espace), séparées aux
---    virgules ; type=Marques vaut les quatre catégories de produits ; type : seulement les 8 types
---    de l'annuaire (une adresse avec une faute, comme « Applications et programme », est ignorée).
---    Même chose pour le texte de la recherche (q=), tel quel.
+-- 2. Recherche (q=, telle quelle) et filtres (valeurs décodées, %C3%A9 → é, + → espace, séparées
+--    aux virgules ; type=Marques vaut ses quatre catégories ; type : seulement les 8 types de
+--    l'annuaire) de chaque page de l'annuaire, et de la page de l'annuaire d'où vient une fiche.
+--    Pour chaque événement : la page de l'annuaire vue juste avant dans la visite (avant) et la
+--    première (arrivee).
 filtres AS (
-  SELECT *, LAG(valeurs) OVER visite AS avant, LAG(recherche) OVER visite AS recherche_avant,
-    -- adresse de la première page de l'annuaire de la visite (arrivée), jusqu'à cet événement
-    FIRST_VALUE(IF(genre = 'annuaire', loc, NULL) IGNORE NULLS) OVER (
-      PARTITION BY user_pseudo_id, session ORDER BY event_timestamp, batch_ordering_id, batch_page_id, batch_event_index
-      ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS arrivee
+  SELECT *,
+    LAST_VALUE(IF(genre = 'annuaire', STRUCT(recherche, valeurs), NULL) IGNORE NULLS)
+      OVER (visite ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING) AS avant,
+    FIRST_VALUE(IF(genre = 'annuaire', STRUCT(recherche, valeurs), NULL) IGNORE NULLS)
+      OVER (visite ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS arrivee
   FROM (
     SELECT *,
-      IF(genre = 'annuaire', NULLIF(REGEXP_EXTRACT(loc, r'[?&]q=([^&#]*)'), ''), NULL) AS recherche,
-      IF(genre = 'annuaire', ARRAY(
+      NULLIF(REGEXP_EXTRACT(u, r'[?&]q=([^&#]*)'), '') AS recherche,
+      IF(u IS NULL, NULL, ARRAY(
         SELECT DISTINCT CONCAT(p.cle, '\t', x)
         FROM UNNEST(['type', 'specialities', 'jobs', 'prestations',
                      'new', 'remote', 'athome', 'network', 'reimbursment_percentage']) AS cle,
-          UNNEST([STRUCT(cle, REGEXP_EXTRACT(loc, CONCAT(r'[?&]', cle, r'=([^&#]*)')) AS brut)]) AS p,
+          UNNEST([STRUCT(cle, REGEXP_EXTRACT(u, CONCAT(r'[?&]', cle, r'=([^&#]*)')) AS brut)]) AS p,
           UNNEST([COALESCE(SAFE_CONVERT_BYTES_TO_STRING(ARRAY_TO_STRING(ARRAY(
             SELECT IF(LENGTH(t) = 3 AND STARTS_WITH(t, '%'), FROM_HEX(SUBSTR(t, 2)), CAST(t AS BYTES))
             FROM UNNEST(REGEXP_EXTRACT_ALL(REPLACE(p.brut, '+', ' '), r'%[0-9A-Fa-f]{2}|%|[^%]+')) AS t WITH OFFSET o
@@ -98,56 +97,50 @@ filtres AS (
           AND (p.cle != 'type' OR x IN ('Thérapeutes', 'Compléments alimentaires', 'Cosmétiques', 'Soins & protections',
                                         'Matériel & santé connectée', 'Applications et programmes', 'Sports',
                                         'Salons esthétiques / Centres bien-être'))
-      ), NULL) AS valeurs
-    FROM evenements
-    WHERE genre IS NOT NULL
+      )) AS valeurs
+    FROM (
+      -- adresse lue : la page de l'annuaire, ou celle d'où vient la fiche si c'est l'annuaire
+      -- (page précédente selon GA4 : juste, même si la fiche est ouverte dans un nouvel onglet)
+      SELECT *, CASE
+          WHEN genre = 'annuaire' THEN loc
+          WHEN genre = 'vue' AND REGEXP_CONTAINS(LOWER(ref), r'^https?://(www\.)?elsee\.care/lannuaire-des-partenaires-elsee/?([?#]|$)') THEN ref
+        END AS u
+      FROM evenements
+      WHERE genre IS NOT NULL
+    )
   )
-  WINDOW visite AS (PARTITION BY user_pseudo_id, session, genre
+  WINDOW visite AS (PARTITION BY user_pseudo_id, session
                     ORDER BY event_timestamp, batch_ordering_id, batch_page_id, batch_event_index)
 ),
--- 3. Un fait par vue de fiche, par clic externe et par utilisation de filtre. Une utilisation = une
---    valeur présente sur une page de l'annuaire et absente de la page de l'annuaire vue juste avant
---    dans la même visite (seules les valeurs ajoutées comptent : type=A puis type=A,B compte une
---    utilisation de A et une de B). Sur la première page de l'annuaire de la visite, les filtres étaient
---    déjà dans l'adresse en arrivant (lien, onglet du menu, e-mail…) : detail = arrivee, sinon page.
+-- 3. Un fait par vue de fiche, clic externe, utilisation de filtre et usage de l'annuaire.
+--    Recherche et tags « de la personne » : absents de la page de référence, qui est, pour une
+--    page de l'annuaire, la page de l'annuaire précédente, et pour une fiche, l'arrivée sur
+--    l'annuaire. Sans page de référence (première page de l'annuaire de la visite, ou fiche sans
+--    annuaire plus tôt dans la visite), ils étaient déjà dans l'adresse : ils ne comptent pas.
+--    Utilisation d'un filtre : valeur absente de la page de l'annuaire précédente (type=A puis
+--    type=A,B : une utilisation de A et une de B) ; sur la première page, detail = arrivee.
 faits AS (
   SELECT f.jour, f.user_pseudo_id, x.*
   FROM filtres f,
+    UNNEST([IF(f.genre = 'annuaire', f.avant, f.arrivee)]) AS reference,
+    UNNEST([reference IS NOT NULL AND f.recherche IS NOT NULL AND f.recherche IS DISTINCT FROM reference.recherche]) AS q,
+    UNNEST([reference IS NOT NULL AND EXISTS(SELECT 1 FROM UNNEST(f.valeurs) AS v
+                                             WHERE NOT STARTS_WITH(v, 'type\t') AND v NOT IN UNNEST(reference.valeurs))]) AS t,
     UNNEST(CASE f.genre
       WHEN 'annuaire' THEN ARRAY_CONCAT(
         ARRAY(SELECT AS STRUCT 'filtre' AS g, SPLIT(v, '\t')[OFFSET(0)] AS a, SPLIT(v, '\t')[OFFSET(1)] AS b,
                                IF(f.avant IS NULL, 'arrivee', 'page') AS d, CAST(NULL AS STRING) AS titre, CAST(NULL AS INT64) AS ts
-              FROM UNNEST(f.valeurs) AS v WHERE v NOT IN UNNEST(IFNULL(f.avant, []))),
-        -- usages de la page, seulement ceux faits par la personne sur l'annuaire : recherche tapée ou
-        -- changée, tag ajouté, par rapport à la page de l'annuaire vue juste avant dans la visite. Sur
-        -- la première page de l'annuaire de la visite, ils étaient déjà dans l'adresse en arrivant
-        -- (lien d'un menu, d'un e-mail…) : ils ne comptent pas. page : toute page de l'annuaire.
+              FROM UNNEST(f.valeurs) AS v WHERE v NOT IN UNNEST(IFNULL(f.avant.valeurs, []))),
+        -- usages : page (toute page de l'annuaire), recherche, tags
         ARRAY(SELECT AS STRUCT 'annuaire', u, CAST(NULL AS STRING), CAST(NULL AS STRING), CAST(NULL AS STRING), CAST(NULL AS INT64)
-              FROM UNNEST(['page',
-                IF(f.avant IS NOT NULL AND f.recherche IS NOT NULL AND f.recherche IS DISTINCT FROM f.recherche_avant, 'recherche', NULL),
-                IF(f.avant IS NOT NULL AND EXISTS(SELECT 1 FROM UNNEST(f.valeurs) AS v
-                                                  WHERE NOT STARTS_WITH(v, 'type\t') AND v NOT IN UNNEST(f.avant)), 'tags', NULL)]) AS u
-              WHERE u IS NOT NULL))
+              FROM UNNEST(['page', IF(q, 'recherche', NULL), IF(t, 'tags', NULL)]) AS u WHERE u IS NOT NULL))
       WHEN 'defilement' THEN [STRUCT('annuaire' AS g, 'defilement' AS a, CAST(NULL AS STRING) AS b, CAST(NULL AS STRING) AS d,
                                      CAST(NULL AS STRING) AS titre, CAST(NULL AS INT64) AS ts)]
-      -- Provenance d'une vue de fiche, d'après la page d'où vient la personne (page précédente selon
-      -- GA4 : juste, même si la fiche est ouverte dans un nouvel onglet). direct : pas l'annuaire
-      -- (Google, e-mail, autre page…). Depuis l'annuaire, seules comptent une recherche et des tags
-      -- mis par la personne : absents de la première page de l'annuaire de la visite (à défaut,
-      -- inconnue : rien ne compte). recherche_tags : les deux ; liste : ni l'un ni l'autre
-      -- (onglets de type, champ « Où ? » et filtres déjà là en arrivant compris).
-      ELSE [STRUCT(f.genre AS g, f.rubrique AS a, f.chemin AS b, CASE f.genre WHEN 'clic' THEN f.domaine WHEN 'vue' THEN (
-              SELECT CASE
-                WHEN NOT REGEXP_CONTAINS(LOWER(IFNULL(f.ref, '')), r'^https?://(www\.)?elsee\.care/lannuaire-des-partenaires-elsee/?([?#]|$)') THEN 'direct'
-                WHEN q AND t THEN 'recherche_tags' WHEN q THEN 'recherche' WHEN t THEN 'tags' ELSE 'liste' END
-              FROM UNNEST([COALESCE(f.arrivee, f.ref)]) AS a0,
-                UNNEST([NULLIF(REGEXP_EXTRACT(f.ref, r'[?&]q=([^&#]*)'), '') IS NOT NULL
-                        AND NULLIF(REGEXP_EXTRACT(f.ref, r'[?&]q=([^&#]*)'), '') IS DISTINCT FROM NULLIF(REGEXP_EXTRACT(a0, r'[?&]q=([^&#]*)'), '')]) AS q,
-                UNNEST([EXISTS(
-                  SELECT 1 FROM UNNEST(['specialities', 'jobs', 'prestations', 'new', 'remote', 'athome', 'network', 'reimbursment_percentage']) AS k,
-                    UNNEST(SPLIT(REGEXP_REPLACE(IFNULL(REGEXP_EXTRACT(f.ref, CONCAT(r'[?&]', k, r'=([^&#]*)')), ''), r'(?i)%2C', ','), ',')) AS x
-                  WHERE x != '' AND x NOT IN UNNEST(SPLIT(REGEXP_REPLACE(IFNULL(REGEXP_EXTRACT(a0, CONCAT(r'[?&]', k, r'=([^&#]*)')), ''), r'(?i)%2C', ','), ',')))]) AS t
-            ) END AS d,
+      -- provenance d'une vue de fiche : direct (pas depuis l'annuaire), recherche, tags,
+      -- recherche_tags, ou liste (depuis l'annuaire, sans recherche ni tag de la personne)
+      ELSE [STRUCT(f.genre AS g, f.rubrique AS a, f.chemin AS b,
+                   CASE WHEN f.genre = 'clic' THEN f.domaine WHEN f.u IS NULL THEN 'direct'
+                        WHEN q AND t THEN 'recherche_tags' WHEN q THEN 'recherche' WHEN t THEN 'tags' ELSE 'liste' END AS d,
                    IF(f.genre = 'vue', f.titre, NULL) AS titre, f.event_timestamp AS ts)]
     END) AS x
 ),

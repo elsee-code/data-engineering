@@ -51,6 +51,15 @@ Le plus récent en haut.
 
 ### 23 décembre 2026
 
+- **Annuaire : code et explications simplifiés** (demande d'Eglantine : « pas trop compliqué »).
+  Les trois textes « i » sont raccourcis. La fonction lit une seule fois la recherche et les tags
+  de chaque adresse (page de l'annuaire, ou page d'où vient une fiche), trie chaque visite une
+  seule fois, et une seule règle dit ce qui vient de la personne (comparaison avec la page de
+  référence : l'annuaire précédent pour une page de l'annuaire, l'arrivée pour une fiche).
+  Résultats identiques sur 60 jours, 28 jours et une journée ; calcul 40 % moins coûteux
+  (17 s de calcul cumulé au lieu de 28, 10 étapes au lieu de 13, environ 2 s). Fonction à
+  remplacer avec l'accord d'Eglantine.
+
 - **Annuaire : barres des fiches = démarche de la personne aussi** (demande d'Eglantine :
   « tags ou recherche seulement quand c'est une démarche de l'utilisateur »). La recherche et les
   tags de la page d'où vient la personne ne comptent que s'ils n'étaient pas sur la première

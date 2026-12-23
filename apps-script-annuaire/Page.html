@@ -157,14 +157,9 @@
   <section>
     <h3 class="rangee">Sur l’annuaire : personnes qui…<button type="button" class="info" aria-expanded="false"
       aria-controls="aide-usages" title="Explications" aria-label="Explications">i</button></h3>
-    <p class="aide repliee" id="aide-usages" hidden>Seul compte ce que la personne a fait elle-même sur l’annuaire.
-      <b>Recherche</b> : elle a tapé ou changé un texte dans la barre de recherche. <b>Tags</b> : elle a ajouté au moins un
-      tag (spécialités, « vous cherchez un.e », prestations, options). Une recherche ou un tag déjà présent dans l’adresse en
-      arrivant sur l’annuaire (lien d’un menu, d’un e-mail, de la barre de recherche d’une autre page…) ne compte pas :
-      par exemple les liens du site qui ouvrent l’annuaire avec <code>new=true</code> ou <code>network=true</code>
-      déjà dans l’adresse.
-      <b>Défilement</b> : GA4 enregistre quand la personne atteint 90 % de la hauteur de la page ; un défilement plus court
-      n’est pas mesuré. Une même personne peut faire les trois : les pourcentages ne s’additionnent pas.</p>
+    <p class="aide repliee" id="aide-usages" hidden>Seul compte ce que la personne fait elle-même sur l’annuaire :
+      une recherche ou un tag déjà dans le lien d’arrivée (menu, e-mail…) ne compte pas. Défilement : la personne
+      atteint 90 % de la page (seul niveau mesuré par GA4). Une personne peut faire les trois.</p>
     <div class="tuiles" id="tuiles-annuaire"></div>
     <h3 class="rangee">Fiches partenaires</h3>
     <div class="tuiles" id="tuiles"></div>
@@ -173,16 +168,10 @@
   <section>
     <h2>Les 10 fiches les plus vues<button type="button" class="info" aria-expanded="false" aria-controls="aide-top"
       title="Explications" aria-label="Explications">i</button></h2>
-    <p class="aide repliee" id="aide-top" hidden>Fiches partenaires classées par nombre de vues sur la période, toutes provenances confondues.
-      Couleurs : d’où vient la personne qui ouvre la fiche. Recherche et tags ne comptent que s’ils viennent de la
-      personne elle-même : absents quand elle est arrivée sur l’annuaire dans cette visite (un lien d’un menu ou d’un
-      e-mail qui ouvre l’annuaire avec un tag déjà coché ne compte pas). <b>Recherche</b> : depuis l’annuaire, après
-      avoir tapé une recherche ; <b>Tags</b> : depuis l’annuaire, après avoir ajouté des tags (spécialités,
-      « vous cherchez un.e », prestations, options) ; <b>Recherche + tags</b> : les deux ; <b>Liste sans recherche ni
-      tag</b> : depuis l’annuaire, sans recherche ni tag mis par la personne (onglets de type, champ « Où ? » et filtres
-      déjà là en arrivant compris), qu’elle ait fait défiler la page ou non ;
-      <b>Direct</b> : pas depuis l’annuaire (Google, e-mail, autre page du site, adresse tapée…). Survolez une barre
-      pour les chiffres. Clics : clics vers un site extérieur à Elsee depuis la fiche.</p>
+    <p class="aide repliee" id="aide-top" hidden>Couleurs : ce que la personne a fait sur l’annuaire avant
+      d’ouvrir la fiche. Recherche et tags ne comptent que si elle les a mis elle-même. Liste : depuis l’annuaire,
+      sans recherche ni tag de sa part. Direct : pas depuis l’annuaire (Google, e-mail, autre page…).
+      Clics : vers un site extérieur, depuis la fiche.</p>
     <div class="choix" id="rubriques" style="margin-bottom:12px"></div>
     <div id="resume"></div>
     <div id="top"></div>
@@ -191,16 +180,9 @@
   <section>
     <h2>Filtres de l’annuaire<button type="button" class="info" aria-expanded="false" aria-controls="aide-filtres"
       title="Explications" aria-label="Explications">i</button></h2>
-    <p class="aide repliee" id="aide-filtres" hidden>Une utilisation = une valeur ajoutée aux filtres de l’annuaire au cours d’une visite. Exemple :
-      type=Compléments alimentaires, puis type=Compléments alimentaires et Soins &amp; protections, compte une utilisation de
-      chacun. Garder un filtre en tapant une recherche, en changeant de page ou en revenant d’une fiche ne compte pas ; le
-      retirer puis le remettre compte à nouveau. L’onglet Marques compte pour ses quatre catégories.
-      <b>Dont choisies sur la page</b> : filtres choisis sur l’annuaire même (onglets, tags), sans ceux déjà
-      présents dans l’adresse en arrivant sur l’annuaire (lien d’un menu, d’un e-mail, d’une autre page…).
-      Personnes : personnes distinctes ayant utilisé la valeur.
-      <b>Différence avec la tuile « Personnes qui utilisent les tags »</b> : ici, chaque ajout de valeur compte, onglets
-      de type compris ; la tuile compte des personnes, sans les onglets de type, y compris quand les tags étaient déjà
-      dans l’adresse en arrivant.</p>
+    <p class="aide repliee" id="aide-filtres" hidden>Utilisation : une valeur ajoutée pendant la visite (cocher A puis
+      A et B compte A une fois et B une fois). L’onglet Marques compte pour ses quatre catégories.
+      Dont choisies sur la page : sans les filtres déjà dans le lien d’arrivée.</p>
     <div class="colonnes" id="filtres"></div>
   </section>
 
