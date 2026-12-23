@@ -19,7 +19,7 @@ l'historique Git : journal complet, brief initial et comptes rendus des étapes
 | 4. Alertes | Écrites et testées hors ligne ; installation du déclencheur à confirmer (section 6 de [`deploiement_apps_script.md`](deploiement_apps_script.md)) |
 | 5. Documentation | Faite (8 oct.) : [`README`](../README.md), [`regles.md`](regles.md), tri du dépôt |
 | Recette | À faire (voir ci-dessous) |
-| Annuaire (tableau de bord) | Fonction `elsee_funnel.annuaire` à jour (23 déc. : défilement GA4 à 90 %, case « Liste sans recherche ni tag ») ; `Code.gs` et `Page.html` à recoller dans Apps Script |
+| Annuaire (tableau de bord) | Fonction `elsee_funnel.annuaire` à jour (23 déc. : recherche et tags = démarche de la personne, défilement à 90 %, code simplifié) ; `Code.gs` et `Page.html` à recoller dans Apps Script |
 
 ## Questions ouvertes
 
@@ -57,8 +57,10 @@ Le plus récent en haut.
   seule fois, et une seule règle dit ce qui vient de la personne (comparaison avec la page de
   référence : l'annuaire précédent pour une page de l'annuaire, l'arrivée pour une fiche).
   Résultats identiques sur 60 jours, 28 jours et une journée ; calcul 40 % moins coûteux
-  (17 s de calcul cumulé au lieu de 28, 10 étapes au lieu de 13, environ 2 s). Fonction à
-  remplacer avec l'accord d'Eglantine.
+  (17 s de calcul cumulé au lieu de 28, 10 étapes au lieu de 13, environ 2 s). Fonction
+  remplacée avec l'accord d'Eglantine, avec les deux règles « démarche de la personne » (tuiles
+  et barres) : identique à la requête testée (3 393 lignes, 25 nov. – 22 déc.). Reste à
+  recoller `Code.gs` et `Page.html` dans Apps Script.
 
 - **Annuaire : barres des fiches = démarche de la personne aussi** (demande d'Eglantine :
   « tags ou recherche seulement quand c'est une démarche de l'utilisateur »). La recherche et les
