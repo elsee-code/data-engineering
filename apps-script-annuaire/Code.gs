@@ -19,7 +19,7 @@ const FUSEAU = 'Europe/Paris';
 const DUREE_CACHE_ETAT = 15 * 60; // secondes
 const DUREE_CACHE_ANNUAIRE = 6 * 60 * 60; // le maximum permis par CacheService
 const PERIODE_MAX_JOURS = 400;
-const VERSION_CALCUL = '7'; // à changer quand la fonction BigQuery change : vide le cache
+const VERSION_CALCUL = '8'; // à changer quand la fonction BigQuery change : vide le cache
 
 /** Page d'accueil de l'application web. */
 function doGet() {

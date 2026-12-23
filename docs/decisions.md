@@ -51,6 +51,13 @@ Le plus récent en haut.
 
 ### 23 décembre 2026
 
+- **Annuaire : barres des fiches = démarche de la personne aussi** (demande d'Eglantine :
+  « tags ou recherche seulement quand c'est une démarche de l'utilisateur »). La recherche et les
+  tags de la page d'où vient la personne ne comptent que s'ils n'étaient pas sur la première
+  page de l'annuaire de la visite ; arrivée inconnue : rien ne compte. Sur 60 jours (10 272
+  vues, total inchangé) : recherche 2 222 → 1 904, tags 834 → 560, recherche et tags 240 → 180,
+  liste 3 644 → 4 296, direct 3 332 inchangé. Fonction à remplacer avec l'accord d'Eglantine.
+
 - **Annuaire : tuiles Recherche et Tags = actions de la personne** (question d'Eglantine : les
   visiteurs arrivés sur une page avec un tag déjà présent ne doivent pas compter). Seules
   comptent une recherche tapée ou changée et un tag ajouté sur l'annuaire, par rapport à la

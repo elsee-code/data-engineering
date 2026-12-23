@@ -33,13 +33,20 @@ Eglantine le 21 décembre 2026 (voir [`decisions.md`](decisions.md)).
   d'où vient la personne, telle que GA4 l'enregistre (`page_referrer`). C'est la page où le
   lien a été cliqué, même si la fiche s'ouvre dans un nouvel onglet ; l'ordre des pages de la
   visite, lui, se trompe dans ce cas (environ 4 vues sur 10 venues de l'annuaire).
+- **Recherche et tags = démarche de la personne** (choix d'Eglantine, 23 déc.) : la recherche
+  et les tags de la page d'où vient la personne ne comptent que s'ils n'étaient pas sur la
+  première page de l'annuaire de la visite (l'arrivée). Une recherche comptée : présente et
+  différente de celle de l'arrivée. Un tag compté : une valeur de tag absente de l'arrivée.
+  Sans page de l'annuaire plus tôt dans la visite (onglet resté ouvert plus de 30 minutes…),
+  l'arrivée est inconnue et rien ne compte : 441 vues sur 6 940 venues de l'annuaire en
+  60 jours, dont 219 avec une recherche ou un tag dans l'adresse, rangées en Liste.
 
   | Provenance | Page précédente |
   |---|---|
-  | Recherche | l'annuaire, avec un texte tapé dans la barre de recherche (`q=`) |
-  | Tags | l'annuaire, avec au moins un tag : `specialities`, `jobs`, `prestations`, `new`, `remote`, `athome`, `network`, `reimbursment_percentage` |
+  | Recherche | l'annuaire, avec un texte de recherche (`q=`) mis par la personne |
+  | Tags | l'annuaire, avec au moins un tag ajouté par la personne : `specialities`, `jobs`, `prestations`, `new`, `remote`, `athome`, `network`, `reimbursment_percentage` |
   | Recherche + tags | l'annuaire, avec les deux |
-  | Liste sans recherche ni tag | l'annuaire, sans recherche ni tag, avec ou sans onglet de type (`type=`) ou champ « Où ? » (`geo…`). On ne sait pas si la personne a fait défiler la page avant de cliquer : sur 60 jours, 43 % de ces vues viennent d'une personne qui avait fait défiler l'annuaire jusqu'à 90 % plus tôt dans la visite. D'où le nom « Liste » et non « Scroll » (choix d'Eglantine, 23 déc.). |
+  | Liste sans recherche ni tag | l'annuaire, sans recherche ni tag mis par la personne, avec ou sans onglet de type (`type=`), champ « Où ? » (`geo…`) ou filtres déjà là en arrivant. On ne sait pas si la personne a fait défiler la page avant de cliquer : sur 60 jours, 43 % de ces vues viennent d'une personne qui avait fait défiler l'annuaire jusqu'à 90 % plus tôt dans la visite. D'où le nom « Liste » et non « Scroll » (choix d'Eglantine, 23 déc.). |
   | Direct | une autre page, ou aucune : Google, e-mail, autre page du site, réseaux sociaux, adresse tapée… |
 
 ## 3. Clics vers des liens externes
@@ -124,8 +131,7 @@ utilisés.
   La hauteur de la page dépend du nombre de résultats affichés : 90 % est atteint plus vite
   sur une liste filtrée courte.
 - Une personne peut faire les trois : les pourcentages ne s'additionnent pas.
-- La provenance des vues de fiches (barres) suit toujours l'adresse de la page d'où vient la
-  personne : une fiche ouverte depuis l'annuaire arrivé avec `network=true` compte en Tags.
+- La provenance des vues de fiches (barres) suit la même idée : voir 2.
 - **Personnes venues sur l'annuaire** : personnes distinctes ayant vu au moins une page de
   l'annuaire, ou ayant un défilement enregistré dessus (4 personnes sur 60 jours n'ont que le
   défilement : cookies acceptés en cours de page).

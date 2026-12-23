@@ -54,20 +54,6 @@ evenements AS (
       WHEN (SELECT value.string_value FROM UNNEST(event_params) WHERE key = 'outbound') = 'true' THEN 'clic'
     END AS genre,
     REGEXP_EXTRACT(chemin, r'^/([^/]+)/') AS rubrique,
-    -- Usage de l'annuaire : celui de la page de l'annuaire elle-même, ou, pour une fiche, celui de la
-    -- page d'où vient la personne (page précédente selon GA4 : juste, même si la fiche est ouverte
-    -- dans un nouvel onglet). recherche = texte tapé dans la barre (q=) ; tags = tags
-    -- (spécialités, « vous cherchez un.e », prestations, options) ; recherche_tags = les deux ;
-    -- liste = ni l'un ni l'autre (liste affichée, onglets de type et champ « Où ? » compris ; on ne
-    -- sait pas si la personne a fait défiler) ;
-    -- direct = la fiche n'a pas été ouverte depuis l'annuaire (Google, e-mail, autre page…).
-    (SELECT CASE
-        WHEN NOT REGEXP_CONTAINS(LOWER(IFNULL(u, '')), r'^https?://(www\.)?elsee\.care/lannuaire-des-partenaires-elsee/?([?#]|$)') THEN 'direct'
-        WHEN q AND t THEN 'recherche_tags' WHEN q THEN 'recherche' WHEN t THEN 'tags' ELSE 'liste' END
-     FROM UNNEST([IF(chemin = '/lannuaire-des-partenaires-elsee', loc, ref)]) AS u,
-       UNNEST([REGEXP_CONTAINS(u, r'[?&]q=[^&#]')]) AS q,
-       UNNEST([REGEXP_CONTAINS(u, r'[?&](specialities|jobs|prestations|new|remote|athome|network|reimbursment_percentage)=[^&#]')]) AS t
-    ) AS origine,
     (SELECT value.string_value FROM UNNEST(event_params) WHERE key = 'page_title') AS titre,
     REGEXP_REPLACE(LOWER(COALESCE(
       NULLIF((SELECT value.string_value FROM UNNEST(event_params) WHERE key = 'link_domain'), ''),
@@ -87,7 +73,11 @@ evenements AS (
 --    de l'annuaire (une adresse avec une faute, comme « Applications et programme », est ignorée).
 --    Même chose pour le texte de la recherche (q=), tel quel.
 filtres AS (
-  SELECT *, LAG(valeurs) OVER visite AS avant, LAG(recherche) OVER visite AS recherche_avant
+  SELECT *, LAG(valeurs) OVER visite AS avant, LAG(recherche) OVER visite AS recherche_avant,
+    -- adresse de la première page de l'annuaire de la visite (arrivée), jusqu'à cet événement
+    FIRST_VALUE(IF(genre = 'annuaire', loc, NULL) IGNORE NULLS) OVER (
+      PARTITION BY user_pseudo_id, session ORDER BY event_timestamp, batch_ordering_id, batch_page_id, batch_event_index
+      ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS arrivee
   FROM (
     SELECT *,
       IF(genre = 'annuaire', NULLIF(REGEXP_EXTRACT(loc, r'[?&]q=([^&#]*)'), ''), NULL) AS recherche,
@@ -140,7 +130,24 @@ faits AS (
               WHERE u IS NOT NULL))
       WHEN 'defilement' THEN [STRUCT('annuaire' AS g, 'defilement' AS a, CAST(NULL AS STRING) AS b, CAST(NULL AS STRING) AS d,
                                      CAST(NULL AS STRING) AS titre, CAST(NULL AS INT64) AS ts)]
-      ELSE [STRUCT(f.genre AS g, f.rubrique AS a, f.chemin AS b, CASE f.genre WHEN 'clic' THEN f.domaine WHEN 'vue' THEN f.origine END AS d,
+      -- Provenance d'une vue de fiche, d'après la page d'où vient la personne (page précédente selon
+      -- GA4 : juste, même si la fiche est ouverte dans un nouvel onglet). direct : pas l'annuaire
+      -- (Google, e-mail, autre page…). Depuis l'annuaire, seules comptent une recherche et des tags
+      -- mis par la personne : absents de la première page de l'annuaire de la visite (à défaut,
+      -- inconnue : rien ne compte). recherche_tags : les deux ; liste : ni l'un ni l'autre
+      -- (onglets de type, champ « Où ? » et filtres déjà là en arrivant compris).
+      ELSE [STRUCT(f.genre AS g, f.rubrique AS a, f.chemin AS b, CASE f.genre WHEN 'clic' THEN f.domaine WHEN 'vue' THEN (
+              SELECT CASE
+                WHEN NOT REGEXP_CONTAINS(LOWER(IFNULL(f.ref, '')), r'^https?://(www\.)?elsee\.care/lannuaire-des-partenaires-elsee/?([?#]|$)') THEN 'direct'
+                WHEN q AND t THEN 'recherche_tags' WHEN q THEN 'recherche' WHEN t THEN 'tags' ELSE 'liste' END
+              FROM UNNEST([COALESCE(f.arrivee, f.ref)]) AS a0,
+                UNNEST([NULLIF(REGEXP_EXTRACT(f.ref, r'[?&]q=([^&#]*)'), '') IS NOT NULL
+                        AND NULLIF(REGEXP_EXTRACT(f.ref, r'[?&]q=([^&#]*)'), '') IS DISTINCT FROM NULLIF(REGEXP_EXTRACT(a0, r'[?&]q=([^&#]*)'), '')]) AS q,
+                UNNEST([EXISTS(
+                  SELECT 1 FROM UNNEST(['specialities', 'jobs', 'prestations', 'new', 'remote', 'athome', 'network', 'reimbursment_percentage']) AS k,
+                    UNNEST(SPLIT(REGEXP_REPLACE(IFNULL(REGEXP_EXTRACT(f.ref, CONCAT(r'[?&]', k, r'=([^&#]*)')), ''), r'(?i)%2C', ','), ',')) AS x
+                  WHERE x != '' AND x NOT IN UNNEST(SPLIT(REGEXP_REPLACE(IFNULL(REGEXP_EXTRACT(a0, CONCAT(r'[?&]', k, r'=([^&#]*)')), ''), r'(?i)%2C', ','), ',')))]) AS t
+            ) END AS d,
                    IF(f.genre = 'vue', f.titre, NULL) AS titre, f.event_timestamp AS ts)]
     END) AS x
 ),
