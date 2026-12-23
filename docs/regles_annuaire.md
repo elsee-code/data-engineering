@@ -33,6 +33,7 @@ Eglantine le 21 décembre 2026 (voir [`decisions.md`](decisions.md)).
   d'où vient la personne, telle que GA4 l'enregistre (`page_referrer`). C'est la page où le
   lien a été cliqué, même si la fiche s'ouvre dans un nouvel onglet ; l'ordre des pages de la
   visite, lui, se trompe dans ce cas (environ 4 vues sur 10 venues de l'annuaire).
+
   | Provenance | Page précédente |
   |---|---|
   | Recherche | l'annuaire, avec un texte tapé dans la barre de recherche (`q=`) |
