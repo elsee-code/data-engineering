@@ -18,7 +18,7 @@
     --recherche: #257de0;
     --recherche-tags: #f47230;
     --tags: #00b894;
-    --scroll: #f2a600;
+    --liste: #f2a600;
     --direct: #c4c4c4;
   }
   * { box-sizing: border-box; }
@@ -167,8 +167,9 @@
     <p class="aide repliee" id="aide-top" hidden>Fiches partenaires classées par nombre de vues sur la période, toutes provenances confondues.
       Couleurs : d’où vient la personne qui ouvre la fiche. <b>Recherche</b> : depuis l’annuaire, avec un texte tapé
       dans la barre de recherche ; <b>Tags</b> : depuis l’annuaire, avec des tags du panneau de droite (spécialités,
-      « vous cherchez un.e », prestations, options) ; <b>Recherche + tags</b> : les deux ; <b>Scroll</b> : depuis
-      l’annuaire, sans recherche ni tag (liste parcourue, onglets de type et champ « Où ? » compris) ;
+      « vous cherchez un.e », prestations, options) ; <b>Recherche + tags</b> : les deux ; <b>Liste sans recherche ni
+      tag</b> : depuis l’annuaire, sans recherche ni tag (onglets de type et champ « Où ? » compris), que la personne
+      ait fait défiler la page ou non ;
       <b>Direct</b> : pas depuis l’annuaire (Google, e-mail, autre page du site, adresse tapée…). Survolez une barre
       pour les chiffres. Clics : clics vers un site extérieur à Elsee depuis la fiche.</p>
     <div class="choix" id="rubriques" style="margin-bottom:12px"></div>
@@ -231,7 +232,7 @@ const PROVENANCES = [
   { cle: 'recherche', libelle: 'Recherche', couleur: 'var(--recherche)', texte: '#fff' },
   { cle: 'recherche_tags', libelle: 'Recherche + tags', couleur: 'var(--recherche-tags)', texte: '#1a1a1a' },
   { cle: 'tags', libelle: 'Tags', couleur: 'var(--tags)', texte: '#1a1a1a' },
-  { cle: 'scroll', libelle: 'Scroll', couleur: 'var(--scroll)', texte: '#1a1a1a' },
+  { cle: 'liste', libelle: 'Liste sans recherche ni tag', couleur: 'var(--liste)', texte: '#1a1a1a' },
   { cle: 'direct', libelle: 'Direct (hors annuaire)', couleur: 'var(--direct)', texte: '#1a1a1a' },
 ];
 
@@ -423,15 +424,19 @@ function dessinerTuiles() {
   courbes.length = 0;
   const venus = (totaux.annuaire || {}).personnes || 0;
   const usages = [
-    { cle: 'recherche', titre: 'font une recherche dans la barre', couleur: 'var(--recherche)', pages: 'avec une recherche' },
-    { cle: 'tags', titre: 'utilisent les tags du panneau de droite', couleur: 'var(--tags)', pages: 'avec des tags' },
-    { cle: 'scroll', titre: 'parcourent la liste sans recherche ni tag (scroll)', couleur: 'var(--scroll)', pages: 'sans recherche ni tag' },
+    { cle: 'recherche', couleur: 'var(--recherche)', titre: 'font une recherche dans la barre',
+      unite: ['page vue avec une recherche', 'pages vues avec une recherche'] },
+    { cle: 'tags', couleur: 'var(--tags)', titre: 'utilisent les tags du panneau de droite',
+      unite: ['page vue avec des tags', 'pages vues avec des tags'] },
+    { cle: 'defilement', titre: 'font défiler la page jusqu’en bas (scroll à 90&nbsp;%)',
+      unite: ['défilement jusqu’à 90&nbsp;%', 'défilements jusqu’à 90&nbsp;%'] },
   ];
   document.getElementById('tuiles-annuaire').innerHTML = usages.map((u) => {
     const t = totaux[u.cle] || { vues: 0, personnes: 0 };
-    return tuile(`<span class="pastille" style="background:${u.couleur}"></span>Personnes qui ${u.titre}`, t.personnes,
+    const pastille = u.couleur ? `<span class="pastille" style="background:${u.couleur}"></span>` : '';
+    return tuile(`${pastille}Personnes qui ${u.titre}`, t.personnes,
       (venus ? `${Math.round((t.personnes / venus) * 100)} % des ${pluriel(venus, 'personne venue', 'personnes venues')} sur l’annuaire · ` : '') +
-        `${pluriel(t.vues, 'page vue', 'pages vues')} ${u.pages}`,
+        pluriel(t.vues, u.unite[0], u.unite[1]),
       series[u.cle], 'personnes', ['personne', 'personnes']);
   }).join('');
 

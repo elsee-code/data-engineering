@@ -8,13 +8,14 @@
 -- Lignes renvoyées (mesure, groupe, cle, detail, jour, nombre, personnes, nom) : les comptages tels
 -- quels, mis en forme pour la page par Code.gs (mettreEnForme_).
 --   mesure : vue (page vue d'une fiche), clic (clic vers un lien externe depuis une fiche),
---            filtre (utilisation d'un filtre de l'annuaire), annuaire (page vue de l'annuaire)
+--            filtre (utilisation d'un filtre de l'annuaire), annuaire (usage de l'annuaire)
 --   groupe : rubrique de la fiche (praticiens, marques…), paramètre du filtre (type, specialities,
 --            jobs, prestations, new, remote, athome, network, reimbursment_percentage), ou usage de
---            l'annuaire (recherche, tags, scroll : voir 2.) ; vide = tous
+--            l'annuaire (recherche, tags, liste : pages vues ; defilement : événements scroll de
+--            GA4, page de l'annuaire défilée jusqu'à 90 % de sa hauteur) ; vide = tous
 --   cle    : chemin de la fiche ou valeur du filtre (toujours remplie pour les filtres) ; vide = toutes
 --   detail : domaine du lien (clics) ; provenance de la vue (vues : recherche, tags, recherche_tags,
---            scroll, direct) ; « page » ou « arrivee » (filtres : choisi sur la page de l'annuaire, ou
+--            liste, direct) ; « page » ou « arrivee » (filtres : choisi sur la page de l'annuaire, ou
 --            déjà dans l'adresse en arrivant dessus) ; vide = tous
 --   jour   : vide = toute la période (sinon : total du jour, pour les courbes)
 --   Ligne annuaire sans groupe ni jour : personnes = personnes venues sur l'annuaire (son nombre,
@@ -26,7 +27,8 @@
 -- les comptages sont faits en un seul GROUP BY (GROUPING SETS).
 CREATE OR REPLACE TABLE FUNCTION `ga4-chemin-form.elsee_funnel.annuaire`(date_debut DATE, date_fin DATE) AS (
 WITH
--- 1. L'export, lu une fois : pages vues et clics des fiches partenaires et de l'annuaire
+-- 1. L'export, lu une fois : pages vues et clics des fiches partenaires, pages vues et défilements
+--    de l'annuaire
 brut AS (
   SELECT
     PARSE_DATE('%Y%m%d', event_date) AS jour,
@@ -39,13 +41,14 @@ brut AS (
     event_params
   FROM `ga4-chemin-form.analytics_383563328.events_*`
   WHERE _TABLE_SUFFIX BETWEEN FORMAT_DATE('%Y%m%d', date_debut) AND FORMAT_DATE('%Y%m%d', date_fin)
-    AND event_name IN ('page_view', 'click')
+    AND event_name IN ('page_view', 'click', 'scroll')
     AND user_pseudo_id IS NOT NULL
 ),
 evenements AS (
   SELECT * EXCEPT (event_params),
     CASE
-      WHEN chemin = '/lannuaire-des-partenaires-elsee' THEN IF(event_name = 'page_view', 'annuaire', NULL)
+      -- scroll : envoyé par GA4 (mesure améliorée) quand la page atteint 90 % de sa hauteur
+      WHEN chemin = '/lannuaire-des-partenaires-elsee' THEN CASE event_name WHEN 'page_view' THEN 'annuaire' WHEN 'scroll' THEN 'defilement' END
       WHEN event_name = 'page_view' THEN 'vue'
       WHEN (SELECT value.string_value FROM UNNEST(event_params) WHERE key = 'outbound') = 'true' THEN 'clic'
     END AS genre,
@@ -54,11 +57,12 @@ evenements AS (
     -- page d'où vient la personne (page précédente selon GA4 : juste, même si la fiche est ouverte
     -- dans un nouvel onglet). recherche = texte tapé dans la barre (q=) ; tags = panneau de droite
     -- (spécialités, « vous cherchez un.e », prestations, options) ; recherche_tags = les deux ;
-    -- scroll = ni l'un ni l'autre (liste parcourue, onglets de type et champ « Où ? » compris) ;
+    -- liste = ni l'un ni l'autre (liste affichée, onglets de type et champ « Où ? » compris ; on ne
+    -- sait pas si la personne a fait défiler) ;
     -- direct = la fiche n'a pas été ouverte depuis l'annuaire (Google, e-mail, autre page…).
     (SELECT CASE
         WHEN NOT REGEXP_CONTAINS(LOWER(IFNULL(u, '')), r'^https?://(www\.)?elsee\.care/lannuaire-des-partenaires-elsee/?([?#]|$)') THEN 'direct'
-        WHEN q AND t THEN 'recherche_tags' WHEN q THEN 'recherche' WHEN t THEN 'tags' ELSE 'scroll' END
+        WHEN q AND t THEN 'recherche_tags' WHEN q THEN 'recherche' WHEN t THEN 'tags' ELSE 'liste' END
      FROM UNNEST([IF(chemin = '/lannuaire-des-partenaires-elsee', loc, ref)]) AS u,
        UNNEST([REGEXP_CONTAINS(u, r'[?&]q=[^&#]')]) AS q,
        UNNEST([REGEXP_CONTAINS(u, r'[?&](specialities|jobs|prestations|new|remote|athome|network|reimbursment_percentage)=[^&#]')]) AS t
@@ -115,16 +119,19 @@ filtres AS (
 faits AS (
   SELECT f.jour, f.user_pseudo_id, x.*
   FROM filtres f,
-    UNNEST(IF(f.genre = 'annuaire',
-      ARRAY_CONCAT(
+    UNNEST(CASE f.genre
+      WHEN 'annuaire' THEN ARRAY_CONCAT(
         ARRAY(SELECT AS STRUCT 'filtre' AS g, SPLIT(v, '\t')[OFFSET(0)] AS a, SPLIT(v, '\t')[OFFSET(1)] AS b,
                                IF(f.avant IS NULL, 'arrivee', 'page') AS d, CAST(NULL AS STRING) AS titre, CAST(NULL AS INT64) AS ts
               FROM UNNEST(f.valeurs) AS v WHERE v NOT IN UNNEST(IFNULL(f.avant, []))),
         -- usages de la page : une page avec recherche et tags compte pour les deux
         ARRAY(SELECT AS STRUCT 'annuaire', u, CAST(NULL AS STRING), CAST(NULL AS STRING), CAST(NULL AS STRING), CAST(NULL AS INT64)
-              FROM UNNEST(IF(f.origine = 'recherche_tags', ['recherche', 'tags'], [f.origine])) AS u)),
-      [STRUCT(f.genre AS g, f.rubrique AS a, f.chemin AS b, CASE f.genre WHEN 'clic' THEN f.domaine WHEN 'vue' THEN f.origine END AS d,
-              IF(f.genre = 'vue', f.titre, NULL) AS titre, f.event_timestamp AS ts)])) AS x
+              FROM UNNEST(IF(f.origine = 'recherche_tags', ['recherche', 'tags'], [f.origine])) AS u))
+      WHEN 'defilement' THEN [STRUCT('annuaire' AS g, 'defilement' AS a, CAST(NULL AS STRING) AS b, CAST(NULL AS STRING) AS d,
+                                     CAST(NULL AS STRING) AS titre, CAST(NULL AS INT64) AS ts)]
+      ELSE [STRUCT(f.genre AS g, f.rubrique AS a, f.chemin AS b, CASE f.genre WHEN 'clic' THEN f.domaine WHEN 'vue' THEN f.origine END AS d,
+                   IF(f.genre = 'vue', f.titre, NULL) AS titre, f.event_timestamp AS ts)]
+    END) AS x
 ),
 -- 4. Tous les comptages en un seul passage : par fiche ou valeur de filtre, par domaine de lien,
 --    provenance de la vue ou origine du filtre, par rubrique, paramètre ou usage de l'annuaire, en

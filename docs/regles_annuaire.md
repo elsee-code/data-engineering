@@ -39,7 +39,7 @@ Eglantine le 21 décembre 2026 (voir [`decisions.md`](decisions.md)).
   | Recherche | l'annuaire, avec un texte tapé dans la barre de recherche (`q=`) |
   | Tags | l'annuaire, avec au moins un tag du panneau de droite : `specialities`, `jobs`, `prestations`, `new`, `remote`, `athome`, `network`, `reimbursment_percentage` |
   | Recherche + tags | l'annuaire, avec les deux |
-  | Scroll | l'annuaire, sans recherche ni tag : liste parcourue, avec ou sans onglet de type (`type=`) ou champ « Où ? » (`geo…`) |
+  | Liste sans recherche ni tag | l'annuaire, sans recherche ni tag, avec ou sans onglet de type (`type=`) ou champ « Où ? » (`geo…`). On ne sait pas si la personne a fait défiler la page avant de cliquer : sur 60 jours, 43 % de ces vues viennent d'une personne qui avait fait défiler l'annuaire jusqu'à 90 % plus tôt dans la visite. D'où le nom « Liste » et non « Scroll » (choix d'Eglantine, 23 déc.). |
   | Direct | une autre page, ou aucune : Google, e-mail, autre page du site, réseaux sociaux, adresse tapée… |
 
 ## 3. Clics vers des liens externes
@@ -101,13 +101,23 @@ utilisés.
 
 - Chaque page vue de l'annuaire (`/lannuaire-des-partenaires-elsee`, filtres compris) est
   classée selon son adresse, avec les mêmes définitions que la provenance des vues : recherche
-  (`q=`), tags, ou scroll (ni l'un ni l'autre). Une page avec recherche et tags compte pour
+  (`q=`), tags, ou liste (ni l'un ni l'autre). Une page avec recherche et tags compte pour
   les deux.
-- **Personnes qui font une recherche / utilisent les tags / parcourent la liste (scroll)** :
-  personnes distinctes ayant vu au moins une page de l'annuaire de ce type sur la période.
-  Une personne peut faire les trois : les pourcentages ne s'additionnent pas.
+- **Personnes qui font une recherche / utilisent les tags** : personnes distinctes ayant vu au
+  moins une page de l'annuaire avec une recherche / avec des tags sur la période.
+- **Personnes qui font défiler la page jusqu'en bas (scroll à 90 %)** : personnes distinctes
+  ayant au moins un événement `scroll` sur l'annuaire. GA4 (mesure améliorée) l'envoie quand
+  la personne atteint 90 % de la hauteur de la page, une fois par page. C'est le seul signal de
+  défilement disponible : un défilement plus court (« un peu ») n'est pas mesuré, il faudrait
+  pour cela un déclencheur de profondeur de défilement dans GTM, auquel nous ne touchons pas.
+  La hauteur de la page dépend du nombre de résultats affichés : 90 % est atteint plus vite
+  sur une liste filtrée courte.
+- Une personne peut faire les trois : les pourcentages ne s'additionnent pas. Sur 60 jours
+  (24 oct. – 22 déc.), en rangeant chaque personne dans une seule case : recherche seulement
+  582, tags seulement 575, recherche et tags 516, ni l'un ni l'autre 758 (2 431 personnes).
 - **Personnes venues sur l'annuaire** : personnes distinctes ayant vu au moins une page de
-  l'annuaire.
+  l'annuaire, ou ayant un défilement enregistré dessus (4 personnes sur 60 jours n'ont que le
+  défilement : cookies acceptés en cours de page).
 - La barre de recherche met l'adresse à jour pendant la frappe : les « pages vues avec une
   recherche » comptent ces mises à jour, pas des recherches terminées. Seules les personnes
   sont à lire comme un nombre de chercheurs.
@@ -121,7 +131,7 @@ utilisés.
 - **Périodes** : hier, 7 jours, 28 jours (par défaut), mois en cours, mois précédent, période
   libre, ramenées aux jours disponibles. Mêmes règles que la page du tunnel.
 - **Tuiles** : sur l'annuaire, personnes qui font une recherche, qui utilisent les tags, qui
-  parcourent la liste (avec leur part des personnes venues sur l'annuaire) ; puis vues des
+  font défiler la page jusqu'en bas (avec leur part des personnes venues sur l'annuaire) ; puis vues des
   fiches, clics vers les sites partenaires (avec la part des personnes venues sur une fiche
   qui ont cliqué). Courbe jour par jour au survol. Pas de tuile « utilisations de filtres »
   (retirée le 23 déc. à la demande d'Eglantine) : les utilisations se lisent valeur par valeur
@@ -135,7 +145,7 @@ utilisés.
 - **Provenance des vues** : barre en couleurs pour toute la rubrique choisie, pour chacune des
   10 fiches les plus vues (longueur = vues) et pour chaque résultat de la recherche (toute la
   largeur = vues de la fiche, détail chiffré en cliquant sur la ligne). Chiffres au survol.
-  Couleurs : Recherche bleu, Recherche + tags orange, Tags vert d'eau, Scroll jaune, Direct
+  Couleurs : Recherche bleu, Recherche + tags orange, Tags vert d'eau, Liste sans recherche ni tag jaune, Direct
   gris (couleurs vérifiées pour les daltoniens, dans cet ordre).
 - **Recherche** : sur le nom et le chemin de la fiche, sans tenir compte des accents ni des
   majuscules ; tous les mots tapés doivent s'y trouver. 30 résultats au plus, les plus vus

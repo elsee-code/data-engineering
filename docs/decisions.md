@@ -51,6 +51,17 @@ Le plus récent en haut.
 
 ### 23 décembre 2026
 
+- **Annuaire : « scroll » = vrai défilement** (question d'Eglantine : « comment tu détermines un
+  scroll ? »). Jusqu'ici, la tuile Scroll comptait les personnes ayant vu la liste sans
+  recherche ni tag, sans savoir si elles avaient fait défiler. Choix d'Eglantine :
+  - tuile : événement `scroll` de GA4 (90 % de la hauteur de la page, seul signal disponible
+    sans toucher à GTM) : « Personnes qui font défiler la page jusqu'en bas (scroll à 90 %) »,
+    1 140 personnes sur 2 431 (47 %) du 24 oct. au 22 déc. ;
+  - barres des fiches : la case jaune devient « Liste sans recherche ni tag » (même calcul),
+    car seules 43 % de ces vues suivent un défilement à 90 % ; la couper en deux a été écarté.
+  Les autres lignes de la fonction ne changent pas. Fonction à remplacer avec l'accord
+  d'Eglantine, puis `Code.gs` et `Page.html` à recoller.
+
 - **Annuaire : usage de l'annuaire et provenance des vues de fiches** (demande d'Eglantine :
   savoir si la barre de recherche, les tags et la liste servent). Choix d'Eglantine :
   - recherche et tags sur la même page : catégorie à part, « Recherche + tags » ;
