@@ -51,6 +51,15 @@ Le plus récent en haut.
 
 ### 23 décembre 2026
 
+- **Annuaire : tuiles Recherche et Tags = actions de la personne** (question d'Eglantine : les
+  visiteurs arrivés sur une page avec un tag déjà présent ne doivent pas compter). Seules
+  comptent une recherche tapée ou changée et un tag ajouté sur l'annuaire, par rapport à la
+  page de l'annuaire précédente dans la visite ; la première page de la visite ne compte pas.
+  Sur 60 jours : recherche 1 098 → 1 004 personnes, tags 1 091 → 490 (surtout des liens du site
+  avec `new=true`, 412 personnes, ou `network=true`, 229). Les fiches, filtres et défilements
+  ne changent pas. Barres des fiches inchangées (adresse de la page précédente). Fonction à
+  remplacer avec l'accord d'Eglantine, puis `Code.gs` et `Page.html` à recoller.
+
 - **Annuaire : « scroll » = vrai défilement** (question d'Eglantine : « comment tu détermines un
   scroll ? »). Jusqu'ici, la tuile Scroll comptait les personnes ayant vu la liste sans
   recherche ni tag, sans savoir si elles avaient fait défiler. Choix d'Eglantine :

@@ -103,8 +103,19 @@ utilisés.
   classée selon son adresse, avec les mêmes définitions que la provenance des vues : recherche
   (`q=`), tags, ou liste (ni l'un ni l'autre). Une page avec recherche et tags compte pour
   les deux.
-- **Personnes qui font une recherche / utilisent les tags** : personnes distinctes ayant vu au
-  moins une page de l'annuaire avec une recherche / avec des tags sur la période.
+- **Personnes qui font une recherche / utilisent les tags** (règle du 23 déc., demande
+  d'Eglantine) : seul compte ce que la personne fait elle-même sur l'annuaire. Recherche : une
+  page de l'annuaire dont le texte de recherche (`q=`) est apparu ou a changé par rapport à la
+  page de l'annuaire vue juste avant dans la visite. Tags : une page où au moins un tag
+  (`specialities`, `jobs`, `prestations`, options) a été ajouté par rapport à cette page
+  précédente. La première page de l'annuaire de la visite ne compte jamais : sa recherche ou
+  ses tags étaient déjà dans l'adresse en arrivant (menu, e-mail, autre page). Sur 60 jours
+  (24 oct. – 22 déc.), cela retire 94 personnes de la recherche (1 098 → 1 004) et 601 des tags
+  (1 091 → 490), surtout des arrivées par des liens du site avec `new=true` (412 personnes) ou
+  `network=true` (229).
+- **Modifications de la recherche / ajouts de tags** : nombre de pages vues de l'annuaire où
+  la recherche a changé (la barre met l'adresse à jour pendant la frappe : ce n'est pas un
+  nombre de recherches terminées) / où au moins un tag a été ajouté.
 - **Personnes qui font défiler la page jusqu'en bas (scroll à 90 %)** : personnes distinctes
   ayant au moins un événement `scroll` sur l'annuaire. GA4 (mesure améliorée) l'envoie quand
   la personne atteint 90 % de la hauteur de la page, une fois par page. C'est le seul signal de
@@ -112,9 +123,9 @@ utilisés.
   pour cela un déclencheur de profondeur de défilement dans GTM, auquel nous ne touchons pas.
   La hauteur de la page dépend du nombre de résultats affichés : 90 % est atteint plus vite
   sur une liste filtrée courte.
-- Une personne peut faire les trois : les pourcentages ne s'additionnent pas. Sur 60 jours
-  (24 oct. – 22 déc.), en rangeant chaque personne dans une seule case : recherche seulement
-  582, tags seulement 575, recherche et tags 516, ni l'un ni l'autre 758 (2 431 personnes).
+- Une personne peut faire les trois : les pourcentages ne s'additionnent pas.
+- La provenance des vues de fiches (barres) suit toujours l'adresse de la page d'où vient la
+  personne : une fiche ouverte depuis l'annuaire arrivé avec `network=true` compte en Tags.
 - **Personnes venues sur l'annuaire** : personnes distinctes ayant vu au moins une page de
   l'annuaire, ou ayant un défilement enregistré dessus (4 personnes sur 60 jours n'ont que le
   défilement : cookies acceptés en cours de page).
