@@ -19,7 +19,7 @@ const FUSEAU = 'Europe/Paris';
 const DUREE_CACHE_ETAT = 15 * 60; // secondes
 const DUREE_CACHE_ANNUAIRE = 6 * 60 * 60; // le maximum permis par CacheService
 const PERIODE_MAX_JOURS = 400;
-const VERSION_CALCUL = '3'; // à changer quand la fonction BigQuery change : vide le cache
+const VERSION_CALCUL = '4'; // à changer quand la fonction BigQuery change : vide le cache
 
 /** Page d'accueil de l'application web. */
 function doGet() {
@@ -85,15 +85,21 @@ function lireAnnuaire(debut, fin) {
   return resultat;
 }
 
+// Provenances des vues de fiches, dans l'ordre d'affichage (voir la fonction BigQuery).
+const PROVENANCES = ['recherche', 'recherche_tags', 'tags', 'scroll', 'direct'];
+
 /**
  * Range les comptages de la fonction BigQuery (lignes [mesure, groupe, cle, detail, jour,
  * nombre, personnes, nom]) pour la page :
- * fiches  : [rubrique, chemin, nom, vues, personnes, clics, personnes_clic]
+ * fiches  : [rubrique, chemin, nom, vues, personnes, clics, personnes_clic,
+ *            vues par provenance dans l'ordre de PROVENANCES]
  * liens   : [chemin, domaine, clics, personnes_clic]
  * filtres : [paramètre, valeur, utilisations, personnes, utilisations choisies sur la page,
  *            personnes correspondantes]
- * totaux  : [categorie (rubrique, « fiches » pour toutes, « filtres »), jour (null = toute la
- *            période), vues ou utilisations, personnes, clics, personnes_clic]
+ * totaux  : [categorie, jour (null = toute la période), vues ou utilisations ou pages,
+ *            personnes, clics, personnes_clic] ; categorie = rubrique, « fiches » (toutes),
+ *            « filtres », « annuaire » (personnes venues sur l'annuaire), ou usage de l'annuaire :
+ *            « recherche », « tags », « scroll » (pages vues avec cet usage, personnes)
  */
 function mettreEnForme_(lignes) {
   const fiches = {};
@@ -106,7 +112,11 @@ function mettreEnForme_(lignes) {
     const nombre = Number(l[5]);
     const personnes = Number(l[6]);
     const clic = mesure === 'clic';
-    if (cle === null && detail === null) {
+    if (mesure === 'annuaire') {
+      // usages de l'annuaire ; sans usage : seules les personnes de toute la période servent
+      if (groupe === null && jour !== null) continue;
+      ligne(totaux, (groupe || 'annuaire') + '|' + jour, [groupe || 'annuaire', jour, groupe ? nombre : null, personnes, null, null]);
+    } else if (cle === null && detail === null) {
       // total : par rubrique ou en tout (fiches), en tout (filtres), sur la période ou par jour
       if (mesure === 'filtre' && groupe !== null) continue;
       const categorie = mesure === 'filtre' ? 'filtres' : groupe || 'fiches';
@@ -118,10 +128,11 @@ function mettreEnForme_(lignes) {
       const f = ligne(filtres, groupe + '\t' + cle, [groupe, cle, 0, 0, 0, 0]);
       f[detail === 'page' ? 4 : 2] = nombre;
       f[detail === 'page' ? 5 : 3] = personnes;
-    } else if (detail !== null) {
+    } else if (clic && detail !== null) {
       liens.push([cle, detail, nombre, personnes]);
     } else {
-      const f = ligne(fiches, cle, [groupe, cle, null, 0, 0, 0, 0]);
+      const f = ligne(fiches, cle, [groupe, cle, null, 0, 0, 0, 0, PROVENANCES.map(() => 0)]);
+      if (detail !== null) { f[7][PROVENANCES.indexOf(detail)] = nombre; continue; }
       if (clic) { f[5] = nombre; f[6] = personnes; } else { f[3] = nombre; f[4] = personnes; }
       if (!clic || f[2] === null) f[2] = l[7]; // le nom vient de la vue (à défaut, du chemin)
     }

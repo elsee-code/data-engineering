@@ -19,7 +19,7 @@ l'historique Git : journal complet, brief initial et comptes rendus des étapes
 | 4. Alertes | Écrites et testées hors ligne ; installation du déclencheur à confirmer (section 6 de [`deploiement_apps_script.md`](deploiement_apps_script.md)) |
 | 5. Documentation | Faite (8 oct.) : [`README`](../README.md), [`regles.md`](regles.md), tri du dépôt |
 | Recette | À faire (voir ci-dessous) |
-| Annuaire (tableau de bord) | Fonction `elsee_funnel.annuaire` en place : filtres jobs, prestations, options (22 déc.) ; version simplifiée à remplacer ; `Code.gs` et `Page.html` à recoller dans Apps Script |
+| Annuaire (tableau de bord) | Fonction `elsee_funnel.annuaire` en place : filtres jobs, prestations, options (22 déc.) ; version simplifiée avec usage de l'annuaire et provenance des vues (23 déc.) à remplacer ; `Code.gs` et `Page.html` à recoller dans Apps Script |
 
 ## Questions ouvertes
 
@@ -48,6 +48,24 @@ l'historique Git : journal complet, brief initial et comptes rendus des étapes
 ## Historique des décisions
 
 Le plus récent en haut.
+
+### 23 décembre 2026
+
+- **Annuaire : usage de l'annuaire et provenance des vues de fiches** (demande d'Eglantine :
+  savoir si la barre de recherche, les tags et la liste servent). Choix d'Eglantine :
+  - recherche et tags sur la même page : catégorie à part, « Recherche + tags » ;
+  - champ « Où ? » (`geo…`) : compte comme scroll, comme les onglets de type ;
+  - scroll (tuiles) : même définition que pour les fiches (annuaire vu sans recherche ni tag),
+    et non l'événement `scroll` de GA4 (bas de page atteint) ;
+  - direct : tout ce qui ne vient pas de l'annuaire, en une seule couleur.
+  Provenance tirée de la page précédente selon GA4 (`page_referrer`), plus juste que l'ordre
+  des pages de la visite quand la fiche s'ouvre dans un nouvel onglet. Vérifié : la barre de
+  recherche passe par `q=` (994 recherches GA4 sur 994). Sur 60 jours : 10 044 vues de
+  fiches = 2 169 recherche + 232 recherche et tags + 815 tags + 3 566 scroll + 3 262 direct ;
+  2 367 personnes sur l'annuaire, dont 1 074 ont cherché, 1 064 utilisé des tags, 2 010
+  parcouru la liste. Toutes les lignes déjà renvoyées par la fonction restent identiques.
+  Fonction (avec la simplification du 22 déc.) à remplacer avec l'accord d'Eglantine, puis
+  `Code.gs` et `Page.html` à recoller. Règles : [`regles_annuaire.md`](regles_annuaire.md).
 
 ### 22 décembre 2026
 

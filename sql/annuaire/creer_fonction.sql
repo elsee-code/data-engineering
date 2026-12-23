@@ -8,13 +8,17 @@
 -- Lignes renvoyées (mesure, groupe, cle, detail, jour, nombre, personnes, nom) : les comptages tels
 -- quels, mis en forme pour la page par Code.gs (mettreEnForme_).
 --   mesure : vue (page vue d'une fiche), clic (clic vers un lien externe depuis une fiche),
---            filtre (utilisation d'un filtre de l'annuaire)
---   groupe : rubrique de la fiche (praticiens, marques…) ou paramètre du filtre (type, specialities,
---            jobs, prestations, new, remote, athome, network, reimbursment_percentage) ; vide = tous
+--            filtre (utilisation d'un filtre de l'annuaire), annuaire (page vue de l'annuaire)
+--   groupe : rubrique de la fiche (praticiens, marques…), paramètre du filtre (type, specialities,
+--            jobs, prestations, new, remote, athome, network, reimbursment_percentage), ou usage de
+--            l'annuaire (recherche, tags, scroll : voir 2.) ; vide = tous
 --   cle    : chemin de la fiche ou valeur du filtre ; vide = toutes
---   detail : domaine du lien (clics) ; « page » ou « arrivee » (filtres : choisi sur la page de
---            l'annuaire, ou déjà dans l'adresse en arrivant dessus) ; vide = tous
+--   detail : domaine du lien (clics) ; provenance de la vue (vues : recherche, tags, recherche_tags,
+--            scroll, direct) ; « page » ou « arrivee » (filtres : choisi sur la page de l'annuaire, ou
+--            déjà dans l'adresse en arrivant dessus) ; vide = tous
 --   jour   : vide = toute la période (sinon : total du jour, pour les courbes)
+--   Ligne annuaire sans groupe ni jour : personnes = personnes venues sur l'annuaire (son nombre,
+--   qui additionne les usages, ne sert pas).
 --   nombre, personnes : événements et personnes distinctes ; nom : nom du partenaire (fiches)
 --
 -- Rapidité : chaque bloc (WITH) n'est lu qu'une fois, car BigQuery recalcule un bloc à chaque
@@ -31,6 +35,7 @@ brut AS (
     (SELECT value.int_value FROM UNNEST(event_params) WHERE key = 'ga_session_id') AS session,
     event_timestamp, batch_ordering_id, batch_page_id, batch_event_index,
     (SELECT value.string_value FROM UNNEST(event_params) WHERE key = 'page_location') AS loc,
+    (SELECT value.string_value FROM UNNEST(event_params) WHERE key = 'page_referrer') AS ref,
     event_params
   FROM `ga4-chemin-form.analytics_383563328.events_*`
   WHERE _TABLE_SUFFIX BETWEEN FORMAT_DATE('%Y%m%d', date_debut) AND FORMAT_DATE('%Y%m%d', date_fin)
@@ -45,6 +50,19 @@ evenements AS (
       WHEN (SELECT value.string_value FROM UNNEST(event_params) WHERE key = 'outbound') = 'true' THEN 'clic'
     END AS genre,
     REGEXP_EXTRACT(chemin, r'^/([^/]+)/') AS rubrique,
+    -- Usage de l'annuaire : celui de la page de l'annuaire elle-même, ou, pour une fiche, celui de la
+    -- page d'où vient la personne (page précédente selon GA4 : juste, même si la fiche est ouverte
+    -- dans un nouvel onglet). recherche = texte tapé dans la barre (q=) ; tags = panneau de droite
+    -- (spécialités, « vous cherchez un.e », prestations, options) ; recherche_tags = les deux ;
+    -- scroll = ni l'un ni l'autre (liste parcourue, onglets de type et champ « Où ? » compris) ;
+    -- direct = la fiche n'a pas été ouverte depuis l'annuaire (Google, e-mail, autre page…).
+    (SELECT CASE
+        WHEN NOT REGEXP_CONTAINS(LOWER(IFNULL(u, '')), r'^https?://(www\.)?elsee\.care/lannuaire-des-partenaires-elsee/?([?#]|$)') THEN 'direct'
+        WHEN q AND t THEN 'recherche_tags' WHEN q THEN 'recherche' WHEN t THEN 'tags' ELSE 'scroll' END
+     FROM UNNEST([IF(chemin = '/lannuaire-des-partenaires-elsee', loc, ref)]) AS u,
+       UNNEST([REGEXP_CONTAINS(u, r'[?&]q=[^&#]')]) AS q,
+       UNNEST([REGEXP_CONTAINS(u, r'[?&](specialities|jobs|prestations|new|remote|athome|network|reimbursment_percentage)=[^&#]')]) AS t
+    ) AS origine,
     (SELECT value.string_value FROM UNNEST(event_params) WHERE key = 'page_title') AS titre,
     REGEXP_REPLACE(LOWER(COALESCE(
       NULLIF((SELECT value.string_value FROM UNNEST(event_params) WHERE key = 'link_domain'), ''),
@@ -98,20 +116,26 @@ faits AS (
   SELECT f.jour, f.user_pseudo_id, x.*
   FROM filtres f,
     UNNEST(IF(f.genre = 'annuaire',
-      ARRAY(SELECT AS STRUCT 'filtre' AS g, SPLIT(v, '\t')[OFFSET(0)] AS a, SPLIT(v, '\t')[OFFSET(1)] AS b,
-                             IF(f.avant IS NULL, 'arrivee', 'page') AS d, CAST(NULL AS STRING) AS titre, CAST(NULL AS INT64) AS ts
-            FROM UNNEST(f.valeurs) AS v WHERE v NOT IN UNNEST(IFNULL(f.avant, []))),
-      [STRUCT(f.genre AS g, f.rubrique AS a, f.chemin AS b, IF(f.genre = 'clic', f.domaine, NULL) AS d,
+      ARRAY_CONCAT(
+        ARRAY(SELECT AS STRUCT 'filtre' AS g, SPLIT(v, '\t')[OFFSET(0)] AS a, SPLIT(v, '\t')[OFFSET(1)] AS b,
+                               IF(f.avant IS NULL, 'arrivee', 'page') AS d, CAST(NULL AS STRING) AS titre, CAST(NULL AS INT64) AS ts
+              FROM UNNEST(f.valeurs) AS v WHERE v NOT IN UNNEST(IFNULL(f.avant, []))),
+        -- usages de la page : une page avec recherche et tags compte pour les deux
+        ARRAY(SELECT AS STRUCT 'annuaire', u, CAST(NULL AS STRING), CAST(NULL AS STRING), CAST(NULL AS STRING), CAST(NULL AS INT64)
+              FROM UNNEST(IF(f.origine = 'recherche_tags', ['recherche', 'tags'], [f.origine])) AS u)),
+      [STRUCT(f.genre AS g, f.rubrique AS a, f.chemin AS b, CASE f.genre WHEN 'clic' THEN f.domaine WHEN 'vue' THEN f.origine END AS d,
               IF(f.genre = 'vue', f.titre, NULL) AS titre, f.event_timestamp AS ts)])) AS x
 ),
--- 4. Tous les comptages en un seul passage : par fiche ou valeur de filtre, par domaine de lien ou
---    origine du filtre, par rubrique ou paramètre, en tout, et en tout par jour
+-- 4. Tous les comptages en un seul passage : par fiche ou valeur de filtre, par domaine de lien,
+--    provenance de la vue ou origine du filtre, par rubrique, paramètre ou usage de l'annuaire, en
+--    tout, et par jour (en tout ; par usage pour l'annuaire)
 comptes AS (
   SELECT g, a, b, d, jour, COUNT(*) AS nombre, COUNT(DISTINCT user_pseudo_id) AS personnes,
     ARRAY_AGG(titre IGNORE NULLS ORDER BY ts DESC LIMIT 1)[SAFE_OFFSET(0)] AS titre
   FROM faits
-  GROUP BY GROUPING SETS ((g, a, b), (g, a, b, d), (g, a), (g), (g, jour))
-  HAVING NOT (g = 'vue' AND GROUPING(d) = 0) -- les vues n'ont pas de détail : ligne en double
+  GROUP BY GROUPING SETS ((g, a, b), (g, a, b, d), (g, a), (g), (g, jour), (g, a, jour))
+  -- annuaire : ni cle ni detail (lignes en double) ; les autres : pas de total par groupe et par jour
+  HAVING IF(g = 'annuaire', GROUPING(b) = 1, GROUPING(a) = 1 OR GROUPING(jour) = 1)
 )
 -- 5. Nom du partenaire : titre de la dernière page vue de la fiche, sans le texte commun à la
 --    rubrique ; à défaut, le dernier segment du chemin

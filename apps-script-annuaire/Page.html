@@ -14,6 +14,12 @@
     --fond-2: #f6f6f4;
     --barre: #257de0;
     --piste: #eef1f5;
+    /* provenances des vues de fiches (ordre d'affichage, couleurs vérifiées pour les daltoniens) */
+    --recherche: #257de0;
+    --recherche-tags: #f47230;
+    --tags: #00b894;
+    --scroll: #f2a600;
+    --direct: #c4c4c4;
   }
   * { box-sizing: border-box; }
   body {
@@ -67,6 +73,22 @@
   .tuile .valeur { font-size: 28px; font-weight: 650; margin: 2px 0 0; }
   .tuile .sous { font-size: 12.5px; color: var(--doux); }
   .tuile svg { display: block; width: 100%; height: 46px; margin-top: 6px; overflow: visible; }
+  .rangee { font-size: 12.5px; font-weight: 600; color: var(--doux); margin: 0 0 6px; }
+  .tuiles + .rangee { margin-top: 16px; }
+  .pastille { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+
+  /* Provenance des vues : barres en segments (2 px d'écart entre segments) */
+  .pile { display: flex; gap: 2px; height: 14px; }
+  .pile span { height: 100%; min-width: 2px; }
+  .pile span:last-child { border-radius: 0 4px 4px 0; }
+  .fine { display: flex; gap: 2px; height: 8px; width: 160px; }
+  .fine span { height: 100%; min-width: 2px; }
+  .fine span:first-child { border-top-left-radius: 4px; border-bottom-left-radius: 4px; }
+  .fine span:last-child { border-top-right-radius: 4px; border-bottom-right-radius: 4px; }
+  .haute { display: flex; gap: 2px; height: 28px; max-width: 900px; }
+  .haute span { height: 100%; border-radius: 4px; font-size: 12px; font-weight: 600; line-height: 28px; padding-left: 6px;
+    white-space: nowrap; overflow: hidden; font-variant-numeric: tabular-nums; }
+  .legende { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12.5px; color: var(--doux); margin: 8px 0 12px; }
 
   /* Listes à barres (servent aussi de tableau) */
   table.liste { border-collapse: collapse; width: 100%; font-size: 13px; }
@@ -127,14 +149,23 @@
   <div id="attente">Calcul en cours…</div>
 
   <section>
+    <h3 class="rangee">Sur l’annuaire : personnes qui…</h3>
+    <div class="tuiles" id="tuiles-annuaire"></div>
+    <h3 class="rangee">Fiches partenaires et filtres</h3>
     <div class="tuiles" id="tuiles"></div>
   </section>
 
   <section>
     <h2>Les 10 fiches les plus vues</h2>
-    <p class="aide">Fiches partenaires classées par nombre de vues sur la période, toutes provenances confondues
-      (annuaire, Google, e-mails…). Clics : clics vers un site extérieur à Elsee depuis la fiche.</p>
-    <div class="choix" id="rubriques" style="margin-bottom:10px"></div>
+    <p class="aide">Fiches partenaires classées par nombre de vues sur la période, toutes provenances confondues.
+      Couleurs : d’où vient la personne qui ouvre la fiche. <b>Recherche</b> : depuis l’annuaire, avec un texte tapé
+      dans la barre de recherche ; <b>Tags</b> : depuis l’annuaire, avec des tags du panneau de droite (spécialités,
+      « vous cherchez un.e », prestations, options) ; <b>Recherche + tags</b> : les deux ; <b>Scroll</b> : depuis
+      l’annuaire, sans recherche ni tag (liste parcourue, onglets de type et champ « Où ? » compris) ;
+      <b>Direct</b> : pas depuis l’annuaire (Google, e-mail, autre page du site, adresse tapée…). Survolez une barre
+      pour les chiffres. Clics : clics vers un site extérieur à Elsee depuis la fiche.</p>
+    <div class="choix" id="rubriques" style="margin-bottom:12px"></div>
+    <div id="resume"></div>
     <div id="top"></div>
   </section>
 
@@ -153,7 +184,8 @@
   <section class="recherche">
     <h2>Chercher un partenaire</h2>
     <p class="aide">Tapez une partie du nom (accents et majuscules indifférents). Cliquez sur une ligne pour voir vers
-      quels sites partent les clics. Une fiche qui n’a eu aucune vue ni aucun clic sur la période n’apparaît pas.</p>
+      quels sites partent les clics et le détail de la provenance des vues (définitions au-dessus des 10 fiches les
+      plus vues). Une fiche qui n’a eu aucune vue ni aucun clic sur la période n’apparaît pas.</p>
     <input type="search" id="recherche" placeholder="Nom du partenaire, par exemple Sunday" autocomplete="off" aria-label="Nom du partenaire">
     <div id="resultats" style="margin-top:10px"></div>
   </section>
@@ -182,6 +214,15 @@ const GROUPES_FILTRES = [
   { cle: 'options', titre: 'Options', parametres: ['new', 'remote', 'athome', 'network', 'reimbursment_percentage'] },
 ];
 const RESULTATS_MAX = 30;
+// Provenances des vues de fiches, dans l'ordre de Code.gs (PROVENANCES) ; texte = couleur du
+// texte posé sur la couleur.
+const PROVENANCES = [
+  { cle: 'recherche', libelle: 'Recherche', couleur: 'var(--recherche)', texte: '#fff' },
+  { cle: 'recherche_tags', libelle: 'Recherche + tags', couleur: 'var(--recherche-tags)', texte: '#1a1a1a' },
+  { cle: 'tags', libelle: 'Tags', couleur: 'var(--tags)', texte: '#1a1a1a' },
+  { cle: 'scroll', libelle: 'Scroll', couleur: 'var(--scroll)', texte: '#1a1a1a' },
+  { cle: 'direct', libelle: 'Direct (hors annuaire)', couleur: 'var(--direct)', texte: '#1a1a1a' },
+];
 
 const etat = { serveur: null, periode: null, donnees: null, rubrique: 'praticiens', groupesOuverts: new Set(), ouverts: new Set(), demande: 0 };
 
@@ -342,8 +383,8 @@ function effacerMessages(seulementErreurs) {
 // Affichage
 // ---------------------------------------------------------------------------
 function afficher(d) {
-  const fiches = d.fiches.map(([rubrique, chemin, nom, vues, personnes, clics, personnesClic]) =>
-    ({ rubrique, chemin, nom, vues, personnes, clics, personnesClic, cherche: normaliser(nom + ' ' + chemin) }));
+  const fiches = d.fiches.map(([rubrique, chemin, nom, vues, personnes, clics, personnesClic, provenances]) =>
+    ({ rubrique, chemin, nom, vues, personnes, clics, personnesClic, provenances, cherche: normaliser(nom + ' ' + chemin) }));
   const liens = new Map();
   for (const [chemin, domaine, clics, personnes] of d.liens) {
     if (!liens.has(chemin)) liens.set(chemin, []);
@@ -368,24 +409,37 @@ function afficher(d) {
 
 function dessinerTuiles() {
   const { totaux, series } = etat.donnees;
+  courbes.length = 0;
+  const venus = (totaux.annuaire || {}).personnes || 0;
+  const usages = [
+    { cle: 'recherche', titre: 'font une recherche dans la barre', couleur: 'var(--recherche)', pages: 'avec une recherche' },
+    { cle: 'tags', titre: 'utilisent les tags du panneau de droite', couleur: 'var(--tags)', pages: 'avec des tags' },
+    { cle: 'scroll', titre: 'parcourent la liste sans recherche ni tag (scroll)', couleur: 'var(--scroll)', pages: 'sans recherche ni tag' },
+  ];
+  document.getElementById('tuiles-annuaire').innerHTML = usages.map((u) => {
+    const t = totaux[u.cle] || { vues: 0, personnes: 0 };
+    return tuile(`<span class="pastille" style="background:${u.couleur}"></span>Personnes qui ${u.titre}`, t.personnes,
+      (venus ? `${Math.round((t.personnes / venus) * 100)} % des ${pluriel(venus, 'personne venue', 'personnes venues')} sur l’annuaire · ` : '') +
+        `${pluriel(t.vues, 'page vue', 'pages vues')} ${u.pages}`,
+      series[u.cle], 'personnes', ['personne', 'personnes']);
+  }).join('');
+
   const f = totaux.fiches || { vues: 0, personnes: 0, clics: 0, personnesClic: 0 };
   const filtres = totaux.filtres || { vues: 0, personnes: 0 };
-  const tuiles = [
-    { titre: 'Vues des fiches partenaires', valeur: f.vues, sous: pluriel(f.personnes, 'personne', 'personnes'),
-      serie: series.fiches, champ: 'vues', unite: ['vue', 'vues'] },
-    { titre: 'Clics vers les sites partenaires', valeur: f.clics, sous: pluriel(f.personnesClic, 'personne', 'personnes') +
+  document.getElementById('tuiles').innerHTML =
+    tuile('Vues des fiches partenaires', f.vues, pluriel(f.personnes, 'personne', 'personnes'), series.fiches, 'vues', ['vue', 'vues']) +
+    tuile('Clics vers les sites partenaires', f.clics, pluriel(f.personnesClic, 'personne', 'personnes') +
       (f.personnes ? ` (${Math.round((f.personnesClic / f.personnes) * 100)} % des personnes venues sur une fiche)` : ''),
-      serie: series.fiches, champ: 'clics', unite: ['clic', 'clics'] },
-    { titre: 'Utilisations de filtres', valeur: filtres.vues, sous: pluriel(filtres.personnes, 'personne', 'personnes'),
-      serie: series.filtres, champ: 'vues', unite: ['utilisation', 'utilisations'] },
-  ];
-  document.getElementById('tuiles').innerHTML = tuiles.map((t, i) =>
-    `<div class="tuile"><div class="titre">${t.titre}</div><div class="valeur">${nombre(t.valeur)}</div>` +
-    `<div class="sous">${t.sous}</div>${courbe(t.serie || {}, t.champ, t.unite, i)}</div>`).join('');
+      series.fiches, 'clics', ['clic', 'clics']) +
+    tuile('Utilisations de filtres', filtres.vues, pluriel(filtres.personnes, 'personne', 'personnes'), series.filtres, 'vues', ['utilisation', 'utilisations']);
 }
 
+const tuile = (titre, valeur, sous, serie, champ, unite) =>
+  `<div class="tuile"><div class="titre">${titre}</div><div class="valeur">${nombre(valeur)}</div>` +
+  `<div class="sous">${sous}</div>${courbe(serie || {}, champ, unite)}</div>`;
+
 // Petite courbe jour par jour, avec une bulle au survol.
-function courbe(serie, champ, unite, i) {
+function courbe(serie, champ, unite) {
   const p = etat.periode;
   const jours = nbJours(p.debut, p.fin);
   if (jours < 2) return '';
@@ -396,7 +450,7 @@ function courbe(serie, champ, unite, i) {
   const x = (k) => (k / (jours - 1)) * L;
   const y = (v) => H - (v / max) * H;
   const pts = valeurs.map((o, k) => `${x(k).toFixed(1)},${y(o.v).toFixed(1)}`).join(' ');
-  courbes[i] = { valeurs, unite, x, y };
+  const i = courbes.push({ valeurs, unite, x, y }) - 1;
   return `<svg viewBox="0 -4 ${L} ${H + 8}" preserveAspectRatio="none" data-courbe="${i}" aria-label="Courbe jour par jour">` +
     `<polyline points="${pts}" fill="none" stroke="var(--barre)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>` +
     `<line class="repere" x1="0" x2="0" y1="-4" y2="${H + 4}" stroke="#8c8c8c" stroke-width="1" vector-effect="non-scaling-stroke" visibility="hidden"/></svg>` +
@@ -404,26 +458,58 @@ function courbe(serie, champ, unite, i) {
 }
 const courbes = [];
 const bulle = document.getElementById('bulle');
-document.getElementById('tuiles').addEventListener('mousemove', (ev) => {
-  const svg = ev.target.closest('svg[data-courbe]');
-  for (const r of document.querySelectorAll('#tuiles .repere')) r.setAttribute('visibility', 'hidden');
-  if (!svg) { bulle.style.display = 'none'; return; }
-  const c = courbes[Number(svg.dataset.courbe)];
-  const r = svg.getBoundingClientRect();
-  const k = Math.max(0, Math.min(c.valeurs.length - 1, Math.round(((ev.clientX - r.left) / r.width) * (c.valeurs.length - 1))));
-  const o = c.valeurs[k];
-  const repere = svg.querySelector('.repere');
-  repere.setAttribute('x1', c.x(k)); repere.setAttribute('x2', c.x(k)); repere.setAttribute('visibility', 'visible');
-  bulle.innerHTML = `${dateCourte(o.j)} : <b>${pluriel(o.v, c.unite[0], c.unite[1])}</b>`;
+// Bulle au survol : jour d'une courbe, ou chiffres d'un segment de barre (attribut data-bulle).
+document.addEventListener('mousemove', (ev) => {
+  for (const r of document.querySelectorAll('svg[data-courbe] .repere')) r.setAttribute('visibility', 'hidden');
+  const cible = ev.target instanceof Element ? ev.target : null;
+  const svg = cible && cible.closest('svg[data-courbe]');
+  const segment = cible && cible.closest('[data-bulle]');
+  if (svg) {
+    const c = courbes[Number(svg.dataset.courbe)];
+    const r = svg.getBoundingClientRect();
+    const k = Math.max(0, Math.min(c.valeurs.length - 1, Math.round(((ev.clientX - r.left) / r.width) * (c.valeurs.length - 1))));
+    const o = c.valeurs[k];
+    const repere = svg.querySelector('.repere');
+    repere.setAttribute('x1', c.x(k)); repere.setAttribute('x2', c.x(k)); repere.setAttribute('visibility', 'visible');
+    bulle.innerHTML = `${dateCourte(o.j)} : <b>${pluriel(o.v, c.unite[0], c.unite[1])}</b>`;
+  } else if (segment) {
+    bulle.textContent = segment.dataset.bulle;
+  } else {
+    bulle.style.display = 'none';
+    return;
+  }
   bulle.style.display = 'block';
   const b = bulle.getBoundingClientRect();
   bulle.style.left = Math.max(8, Math.min(ev.clientX + 12, window.innerWidth - b.width - 8)) + 'px';
   bulle.style.top = (ev.clientY - b.height - 12) + 'px';
 });
-document.getElementById('tuiles').addEventListener('mouseleave', () => {
-  bulle.style.display = 'none';
-  for (const r of document.querySelectorAll('#tuiles .repere')) r.setAttribute('visibility', 'hidden');
-});
+document.addEventListener('mouseleave', () => { bulle.style.display = 'none'; });
+
+// Provenance des vues : liste [{ p (provenance), v (vues), part (0 à 1) }] des provenances non nulles.
+function parts(provenances) {
+  const total = provenances.reduce((a, b) => a + b, 0);
+  return PROVENANCES.map((p, k) => ({ p, v: provenances[k], part: total ? provenances[k] / total : 0 })).filter((x) => x.v > 0);
+}
+const pourcent = (x) => (x.part < 0.01 ? '< 1' : Math.round(x.part * 100)) + ' %';
+const texteBulle = (x) => `${x.p.libelle} : ${pluriel(x.v, 'vue', 'vues')} (${pourcent(x)})`;
+const nomAccessible = (liste) => 'Provenance des vues : ' + liste.map(texteBulle).join(', ');
+const segments = (liste, etiquette) => liste.map((x) =>
+  `<span style="flex:${x.v} 0 0;background:${x.p.couleur};color:${x.p.texte}" data-bulle="${echapper(texteBulle(x))}">` +
+  (etiquette && x.part >= 0.07 ? pourcent(x) : '') + '</span>').join('');
+// Barre de longueur proportionnelle aux vues (max = vues de la première ligne), en segments.
+function pile(f, max) {
+  const liste = parts(f.provenances);
+  return `<div class="barre-cadre"><div class="barre-piste"><div class="pile" role="img" aria-label="${echapper(nomAccessible(liste))}" ` +
+    `style="width:${max ? (f.vues / max) * 100 : 0}%">${segments(liste)}</div></div><span class="barre-valeur">${nombre(f.vues)}</span></div>`;
+}
+// Barre fine de répartition (toute la largeur = toutes les vues de la fiche).
+function fine(provenances) {
+  const liste = parts(provenances);
+  if (!liste.length) return '<span class="vide">–</span>';
+  return `<div class="fine" role="img" aria-label="${echapper(nomAccessible(liste))}">${segments(liste)}</div>`;
+}
+const legende = () => '<div class="legende">' + PROVENANCES.map((p) =>
+  `<span><span class="pastille" style="background:${p.couleur}"></span>${p.libelle}</span>`).join('') + '</div>';
 
 function dessinerRubriques() {
   const { totaux } = etat.donnees;
@@ -444,15 +530,26 @@ const barre = (v, max) =>
   `<span class="barre-valeur">${nombre(v)}</span></div>`;
 
 function dessinerTop() {
-  const liste = etat.donnees.fiches.filter((f) => f.rubrique === etat.rubrique && f.vues > 0)
-    .sort((a, b) => b.vues - a.vues || b.personnes - a.personnes || a.nom.localeCompare(b.nom)).slice(0, 10);
+  const toutes = etat.donnees.fiches.filter((f) => f.rubrique === etat.rubrique && f.vues > 0);
+  const liste = toutes.slice().sort((a, b) => b.vues - a.vues || b.personnes - a.personnes || a.nom.localeCompare(b.nom)).slice(0, 10);
   const zone = document.getElementById('top');
-  if (!liste.length) { zone.innerHTML = '<div class="vide">Aucune fiche de cette rubrique vue sur la période.</div>'; return; }
+  const resume = document.getElementById('resume');
+  if (!liste.length) {
+    resume.innerHTML = '';
+    zone.innerHTML = '<div class="vide">Aucune fiche de cette rubrique vue sur la période.</div>';
+    return;
+  }
+  // Répartition de toutes les vues de la rubrique (pas seulement des 10 premières)
+  const somme = PROVENANCES.map((p, k) => toutes.reduce((a, f) => a + f.provenances[k], 0));
+  const vuesRubrique = somme.reduce((a, b) => a + b, 0);
+  const listeRubrique = parts(somme);
+  resume.innerHTML = `<h3>D’où viennent les ${pluriel(vuesRubrique, 'vue', 'vues')} des fiches ${echapper(NOM_RUBRIQUE[etat.rubrique])}</h3>` +
+    `<div class="haute" role="img" aria-label="${echapper(nomAccessible(listeRubrique))}">${segments(listeRubrique, true)}</div>` + legende();
   const max = liste[0].vues;
-  zone.innerHTML = '<table class="liste"><thead><tr><th class="rang">#</th><th>Partenaire</th><th>Vues</th>' +
+  zone.innerHTML = '<table class="liste"><thead><tr><th class="rang">#</th><th>Partenaire</th><th>Vues, par provenance</th>' +
     '<th class="n">Personnes</th><th class="n">Clics externes</th></tr></thead><tbody>' +
     liste.map((f, i) => `<tr><td class="rang">${i + 1}</td><td class="nom">${lienFiche(f)}<span class="petit">${echapper(f.chemin)}</span></td>` +
-      `<td class="barre">${barre(f.vues, max)}</td><td class="n">${nombre(f.personnes)}</td><td class="n">${nombre(f.clics)}</td></tr>`).join('') +
+      `<td class="barre">${pile(f, max)}</td><td class="n">${nombre(f.personnes)}</td><td class="n">${nombre(f.clics)}</td></tr>`).join('') +
     '</tbody></table>';
 }
 
@@ -504,19 +601,23 @@ function dessinerRecherche() {
     return;
   }
   const montrees = trouvees.slice(0, RESULTATS_MAX);
-  zone.innerHTML = '<table class="liste"><thead><tr><th>Partenaire</th><th>Rubrique</th><th class="n">Vues</th><th class="n">Personnes</th>' +
+  zone.innerHTML = legende() + '<table class="liste"><thead><tr><th>Partenaire</th><th>Rubrique</th><th class="n">Vues</th><th>Provenance des vues</th><th class="n">Personnes</th>' +
     '<th class="n">Clics externes</th><th class="n">Personnes ayant cliqué</th></tr></thead><tbody>' +
     montrees.map((f) => {
       const ouvert = etat.ouverts.has(f.chemin);
       const domaines = etat.donnees.liens.get(f.chemin) || [];
       return `<tr class="resultat" data-chemin="${echapper(f.chemin)}" aria-expanded="${ouvert}">` +
         `<td class="nom"><span class="fleche">${ouvert ? '▾' : '▸'}</span>${lienFiche(f)}<span class="petit">${echapper(f.chemin)}</span></td>` +
-        `<td>${NOM_RUBRIQUE[f.rubrique] || f.rubrique}</td><td class="n"><b>${nombre(f.vues)}</b></td><td class="n">${nombre(f.personnes)}</td>` +
+        `<td>${NOM_RUBRIQUE[f.rubrique] || f.rubrique}</td><td class="n"><b>${nombre(f.vues)}</b></td><td>${fine(f.provenances)}</td><td class="n">${nombre(f.personnes)}</td>` +
         `<td class="n"><b>${nombre(f.clics)}</b></td><td class="n">${nombre(f.personnesClic)}</td></tr>` +
-        (ouvert ? `<tr class="detail"><td colspan="6">` + (domaines.length
+        (ouvert ? `<tr class="detail"><td colspan="7"><div style="display:flex;flex-wrap:wrap;gap:12px 48px"><div>` +
+          (f.vues ? 'Provenance des vues :<table>' + parts(f.provenances).map((x) =>
+            `<tr><td><span class="pastille" style="background:${x.p.couleur}"></span>${x.p.libelle}</td><td class="n">${nombre(x.v)}</td><td class="n">${pourcent(x)}</td></tr>`).join('') + '</table>'
+            : 'Aucune vue de cette fiche sur la période.') + '</div><div>' +
+          (domaines.length
           ? 'Sites vers lesquels partent les clics :<table><tr><th>Site</th><th class="n">Clics</th><th class="n">Personnes</th></tr>' +
             domaines.map((l) => `<tr><td>${echapper(l.domaine)}</td><td class="n">${nombre(l.clics)}</td><td class="n">${nombre(l.personnes)}</td></tr>`).join('') + '</table>'
-          : 'Aucun clic vers un site extérieur depuis cette fiche sur la période.') + '</td></tr>' : '');
+          : 'Aucun clic vers un site extérieur depuis cette fiche sur la période.') + '</div></div></td></tr>' : '');
     }).join('') + '</tbody></table>' +
     (trouvees.length > RESULTATS_MAX ? `<p class="aide">${nombre(trouvees.length)} fiches correspondent ; seules les ${RESULTATS_MAX} plus vues sont affichées. Précisez le nom.</p>` : '');
 }

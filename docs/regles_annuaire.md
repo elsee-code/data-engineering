@@ -29,6 +29,18 @@ Eglantine le 21 décembre 2026 (voir [`decisions.md`](decisions.md)).
 - **Les 10 fiches les plus vues** : un classement par rubrique, par nombre de vues (à
   égalité : par personnes).
 
+- **Provenance d'une vue** (validée par Eglantine le 23 décembre 2026) : d'après la page
+  d'où vient la personne, telle que GA4 l'enregistre (`page_referrer`). C'est la page où le
+  lien a été cliqué, même si la fiche s'ouvre dans un nouvel onglet ; l'ordre des pages de la
+  visite, lui, se trompe dans ce cas (environ 4 vues sur 10 venues de l'annuaire).
+  | Provenance | Page précédente |
+  |---|---|
+  | Recherche | l'annuaire, avec un texte tapé dans la barre de recherche (`q=`) |
+  | Tags | l'annuaire, avec au moins un tag du panneau de droite : `specialities`, `jobs`, `prestations`, `new`, `remote`, `athome`, `network`, `reimbursment_percentage` |
+  | Recherche + tags | l'annuaire, avec les deux |
+  | Scroll | l'annuaire, sans recherche ni tag : liste parcourue, avec ou sans onglet de type (`type=`) ou champ « Où ? » (`geo…`) |
+  | Direct | une autre page, ou aucune : Google, e-mail, autre page du site, réseaux sociaux, adresse tapée… |
+
 ## 3. Clics vers des liens externes
 
 - Événement GA4 `click` avec `outbound = true` (mesure améliorée de GA4 : clic sur un lien
@@ -84,24 +96,49 @@ utilisés.
   une faute, comme « Applications et programme ») est ignorée. Les spécialités sont
   affichées telles que le site les envoie.
 
-## 5. La page
+## 5. Usage de l'annuaire
+
+- Chaque page vue de l'annuaire (`/lannuaire-des-partenaires-elsee`, filtres compris) est
+  classée selon son adresse, avec les mêmes définitions que la provenance des vues : recherche
+  (`q=`), tags, ou scroll (ni l'un ni l'autre). Une page avec recherche et tags compte pour
+  les deux.
+- **Personnes qui font une recherche / utilisent les tags / parcourent la liste (scroll)** :
+  personnes distinctes ayant vu au moins une page de l'annuaire de ce type sur la période.
+  Une personne peut faire les trois : les pourcentages ne s'additionnent pas.
+- **Personnes venues sur l'annuaire** : personnes distinctes ayant vu au moins une page de
+  l'annuaire.
+- La barre de recherche met l'adresse à jour pendant la frappe : les « pages vues avec une
+  recherche » comptent ces mises à jour, pas des recherches terminées. Seules les personnes
+  sont à lire comme un nombre de chercheurs.
+- Une recherche présente dans un lien (quelques e-mails) compte comme une recherche : une
+  quinzaine de personnes sur 60 jours.
+
+## 6. La page
 
 - **Accès** : comptes @elsee.care seulement ; la page interroge BigQuery avec le compte
   propriétaire du script (hello@elsee.care).
 - **Périodes** : hier, 7 jours, 28 jours (par défaut), mois en cours, mois précédent, période
   libre, ramenées aux jours disponibles. Mêmes règles que la page du tunnel.
-- **Tuiles** : vues des fiches, clics vers les sites partenaires (avec la part des personnes
-  venues sur une fiche qui ont cliqué), utilisations de filtres ; courbe jour par jour au
-  survol.
+- **Tuiles** : sur l'annuaire, personnes qui font une recherche, qui utilisent les tags, qui
+  parcourent la liste (avec leur part des personnes venues sur l'annuaire) ; puis vues des
+  fiches, clics vers les sites partenaires (avec la part des personnes venues sur une fiche
+  qui ont cliqué), utilisations de filtres. Courbe jour par jour au survol.
+- **Provenance des vues** : barre en couleurs pour toute la rubrique choisie, pour chacune des
+  10 fiches les plus vues (longueur = vues) et pour chaque résultat de la recherche (toute la
+  largeur = vues de la fiche, détail chiffré en cliquant sur la ligne). Chiffres au survol.
+  Couleurs : Recherche bleu, Recherche + tags orange, Tags vert d'eau, Scroll jaune, Direct
+  gris (couleurs vérifiées pour les daltoniens, dans cet ordre).
 - **Recherche** : sur le nom et le chemin de la fiche, sans tenir compte des accents ni des
   majuscules ; tous les mots tapés doivent s'y trouver. 30 résultats au plus, les plus vus
   d'abord. Une fiche sans vue ni clic sur la période n'apparaît pas.
 - **Cache** : résultats gardés 6 heures, vidés à l'arrivée d'une nouvelle journée GA4. Un
   calcul prend environ 2 secondes (60 jours).
 
-## 6. Limites connues
+## 7. Limites connues
 
 - 60 jours d'historique au plus (bac à sable BigQuery).
 - Consentement : sans cookies acceptés, ni les vues ni les clics ne sont vus.
+- Provenance : si le navigateur n'envoie pas la page précédente, ce qui est rare entre deux
+  pages d'Elsee, la vue compte comme « Direct ».
 - Un clic sur un lien qui ouvre le même onglet peut parfois ne pas être envoyé par GA4 avant le
   changement de page : les clics sont plutôt sous-estimés.
