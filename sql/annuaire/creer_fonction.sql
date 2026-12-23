@@ -12,7 +12,7 @@
 --   groupe : rubrique de la fiche (praticiens, marques…), paramètre du filtre (type, specialities,
 --            jobs, prestations, new, remote, athome, network, reimbursment_percentage), ou usage de
 --            l'annuaire (recherche, tags, scroll : voir 2.) ; vide = tous
---   cle    : chemin de la fiche ou valeur du filtre ; vide = toutes
+--   cle    : chemin de la fiche ou valeur du filtre (toujours remplie pour les filtres) ; vide = toutes
 --   detail : domaine du lien (clics) ; provenance de la vue (vues : recherche, tags, recherche_tags,
 --            scroll, direct) ; « page » ou « arrivee » (filtres : choisi sur la page de l'annuaire, ou
 --            déjà dans l'adresse en arrivant dessus) ; vide = tous
@@ -134,8 +134,11 @@ comptes AS (
     ARRAY_AGG(titre IGNORE NULLS ORDER BY ts DESC LIMIT 1)[SAFE_OFFSET(0)] AS titre
   FROM faits
   GROUP BY GROUPING SETS ((g, a, b), (g, a, b, d), (g, a), (g), (g, jour), (g, a, jour))
-  -- annuaire : ni cle ni detail (lignes en double) ; les autres : pas de total par groupe et par jour
-  HAVING IF(g = 'annuaire', GROUPING(b) = 1, GROUPING(a) = 1 OR GROUPING(jour) = 1)
+  -- annuaire : ni cle ni detail (lignes en double) ; filtres : seulement par valeur (la page n'en
+  -- montre pas de total) ; vues et clics : pas de total par rubrique et par jour
+  HAVING CASE g WHEN 'annuaire' THEN GROUPING(b) = 1
+                WHEN 'filtre' THEN GROUPING(b) = 0
+                ELSE GROUPING(a) = 1 OR GROUPING(jour) = 1 END
 )
 -- 5. Nom du partenaire : titre de la dernière page vue de la fiche, sans le texte commun à la
 --    rubrique ; à défaut, le dernier segment du chemin

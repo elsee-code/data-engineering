@@ -67,7 +67,7 @@
   .aide { font-size: 12.5px; color: var(--doux); margin: 0 0 10px; max-width: 900px; line-height: 1.45; }
 
   /* Tuiles */
-  .tuiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
+  .tuiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
   .tuile { border: 1px solid var(--trait); border-radius: 10px; padding: 12px 14px 8px; }
   .tuile .titre { font-size: 13px; color: var(--doux); }
   .tuile .valeur { font-size: 28px; font-weight: 650; margin: 2px 0 0; }
@@ -157,7 +157,7 @@
   <section>
     <h3 class="rangee">Sur l’annuaire : personnes qui…</h3>
     <div class="tuiles" id="tuiles-annuaire"></div>
-    <h3 class="rangee">Fiches partenaires et filtres</h3>
+    <h3 class="rangee">Fiches partenaires</h3>
     <div class="tuiles" id="tuiles"></div>
   </section>
 
@@ -436,16 +436,11 @@ function dessinerTuiles() {
   }).join('');
 
   const f = totaux.fiches || { vues: 0, personnes: 0, clics: 0, personnesClic: 0 };
-  const filtres = totaux.filtres || { vues: 0, personnes: 0 };
-  const onglets = etat.donnees.filtres.filter((x) => x[0] === 'type').reduce((a, x) => a + x[2], 0);
   document.getElementById('tuiles').innerHTML =
     tuile('Vues des fiches partenaires', f.vues, pluriel(f.personnes, 'personne', 'personnes'), series.fiches, 'vues', ['vue', 'vues']) +
     tuile('Clics vers les sites partenaires', f.clics, pluriel(f.personnesClic, 'personne', 'personnes') +
       (f.personnes ? ` (${Math.round((f.personnesClic / f.personnes) * 100)} % des personnes venues sur une fiche)` : ''),
-      series.fiches, 'clics', ['clic', 'clics']) +
-    tuile('Utilisations de filtres (onglets de type et tags)', filtres.vues,
-      `${pluriel(filtres.personnes, 'personne', 'personnes')} · dont ${nombre(onglets)} sur les onglets de type et ${nombre(filtres.vues - onglets)} sur les tags`,
-      series.filtres, 'vues', ['utilisation', 'utilisations']);
+      series.fiches, 'clics', ['clic', 'clics']);
 }
 
 const tuile = (titre, valeur, sous, serie, champ, unite) =>

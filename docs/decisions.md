@@ -71,6 +71,9 @@ Le plus récent en haut.
   tuile « Utilisations de filtres (onglets de type et tags) » donne la part de chacun, pour la
   distinguer de la tuile « Personnes qui utilisent les tags » (différence expliquée sous le
   « i » des filtres).
+- **Annuaire : tuile « Utilisations de filtres » retirée** (demande d'Eglantine). La fonction
+  ne calcule plus les totaux de filtres (en tout, par paramètre, par jour), devenus inutiles ;
+  le détail par valeur ne change pas.
 
 ### 22 décembre 2026
 

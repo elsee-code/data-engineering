@@ -19,7 +19,7 @@ const FUSEAU = 'Europe/Paris';
 const DUREE_CACHE_ETAT = 15 * 60; // secondes
 const DUREE_CACHE_ANNUAIRE = 6 * 60 * 60; // le maximum permis par CacheService
 const PERIODE_MAX_JOURS = 400;
-const VERSION_CALCUL = '4'; // à changer quand la fonction BigQuery change : vide le cache
+const VERSION_CALCUL = '5'; // à changer quand la fonction BigQuery change : vide le cache
 
 /** Page d'accueil de l'application web. */
 function doGet() {
@@ -96,9 +96,9 @@ const PROVENANCES = ['recherche', 'recherche_tags', 'tags', 'scroll', 'direct'];
  * liens   : [chemin, domaine, clics, personnes_clic]
  * filtres : [paramètre, valeur, utilisations, personnes, utilisations choisies sur la page,
  *            personnes correspondantes]
- * totaux  : [categorie, jour (null = toute la période), vues ou utilisations ou pages,
- *            personnes, clics, personnes_clic] ; categorie = rubrique, « fiches » (toutes),
- *            « filtres », « annuaire » (personnes venues sur l'annuaire), ou usage de l'annuaire :
+ * totaux  : [categorie, jour (null = toute la période), vues ou pages, personnes, clics,
+ *            personnes_clic] ; categorie = rubrique, « fiches » (toutes),
+ *            « annuaire » (personnes venues sur l'annuaire), ou usage de l'annuaire :
  *            « recherche », « tags », « scroll » (pages vues avec cet usage, personnes)
  */
 function mettreEnForme_(lignes) {
@@ -117,10 +117,9 @@ function mettreEnForme_(lignes) {
       if (groupe === null && jour !== null) continue;
       ligne(totaux, (groupe || 'annuaire') + '|' + jour, [groupe || 'annuaire', jour, groupe ? nombre : null, personnes, null, null]);
     } else if (cle === null && detail === null) {
-      // total : par rubrique ou en tout (fiches), en tout (filtres), sur la période ou par jour
-      if (mesure === 'filtre' && groupe !== null) continue;
-      const categorie = mesure === 'filtre' ? 'filtres' : groupe || 'fiches';
-      const t = ligne(totaux, categorie + '|' + jour, [categorie, jour, 0, 0, mesure === 'filtre' ? null : 0, mesure === 'filtre' ? null : 0]);
+      // total des fiches : par rubrique ou en tout, sur la période ou par jour
+      const categorie = groupe || 'fiches';
+      const t = ligne(totaux, categorie + '|' + jour, [categorie, jour, 0, 0, 0, 0]);
       t[clic ? 4 : 2] = nombre;
       t[clic ? 5 : 3] = personnes;
     } else if (mesure === 'filtre') {
