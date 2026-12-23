@@ -155,7 +155,15 @@
   <div id="attente">Calcul en cours…</div>
 
   <section>
-    <h3 class="rangee">Sur l’annuaire : personnes qui…</h3>
+    <h3 class="rangee">Sur l’annuaire : personnes qui…<button type="button" class="info" aria-expanded="false"
+      aria-controls="aide-usages" title="Explications" aria-label="Explications">i</button></h3>
+    <p class="aide repliee" id="aide-usages" hidden>Seul compte ce que la personne a fait elle-même sur l’annuaire.
+      <b>Recherche</b> : elle a tapé ou changé un texte dans la barre de recherche. <b>Tags</b> : elle a ajouté au moins un
+      tag (spécialités, « vous cherchez un.e », prestations, options). Une recherche ou un tag déjà présent dans l’adresse en
+      arrivant sur l’annuaire (lien d’un menu, d’un e-mail, de la barre de recherche d’une autre page…) ne compte pas :
+      par exemple les liens du site qui ouvrent l’annuaire avec l’option « nouveautés » ou « réseau » déjà cochée.
+      <b>Défilement</b> : GA4 enregistre quand la personne atteint 90 % de la hauteur de la page ; un défilement plus court
+      n’est pas mesuré. Une même personne peut faire les trois : les pourcentages ne s’additionnent pas.</p>
     <div class="tuiles" id="tuiles-annuaire"></div>
     <h3 class="rangee">Fiches partenaires</h3>
     <div class="tuiles" id="tuiles"></div>
@@ -425,9 +433,9 @@ function dessinerTuiles() {
   const venus = (totaux.annuaire || {}).personnes || 0;
   const usages = [
     { cle: 'recherche', couleur: 'var(--recherche)', titre: 'font une recherche dans la barre',
-      unite: ['page vue avec une recherche', 'pages vues avec une recherche'] },
+      unite: ['modification de la recherche', 'modifications de la recherche'] },
     { cle: 'tags', couleur: 'var(--tags)', titre: 'utilisent les tags',
-      unite: ['page vue avec des tags', 'pages vues avec des tags'] },
+      unite: ['ajout de tags', 'ajouts de tags'] },
     { cle: 'defilement', titre: 'font défiler la page jusqu’en bas (scroll à 90&nbsp;%)',
       unite: ['défilement jusqu’à 90&nbsp;%', 'défilements jusqu’à 90&nbsp;%'] },
   ];

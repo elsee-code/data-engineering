@@ -19,7 +19,7 @@ const FUSEAU = 'Europe/Paris';
 const DUREE_CACHE_ETAT = 15 * 60; // secondes
 const DUREE_CACHE_ANNUAIRE = 6 * 60 * 60; // le maximum permis par CacheService
 const PERIODE_MAX_JOURS = 400;
-const VERSION_CALCUL = '6'; // à changer quand la fonction BigQuery change : vide le cache
+const VERSION_CALCUL = '7'; // à changer quand la fonction BigQuery change : vide le cache
 
 /** Page d'accueil de l'application web. */
 function doGet() {
@@ -99,7 +99,8 @@ const PROVENANCES = ['recherche', 'recherche_tags', 'tags', 'liste', 'direct'];
  * totaux  : [categorie, jour (null = toute la période), vues ou pages, personnes, clics,
  *            personnes_clic] ; categorie = rubrique, « fiches » (toutes),
  *            « annuaire » (personnes venues sur l'annuaire), ou usage de l'annuaire :
- *            « recherche », « tags », « liste » (pages vues avec cet usage, personnes),
+ *            « page » (pages vues), « recherche », « tags » (pages vues où la personne a tapé ou
+ *            changé une recherche, ajouté un tag),
  *            « defilement » (défilements à 90 % de la page, personnes)
  */
 function mettreEnForme_(lignes) {

@@ -11,8 +11,9 @@
 --            filtre (utilisation d'un filtre de l'annuaire), annuaire (usage de l'annuaire)
 --   groupe : rubrique de la fiche (praticiens, marques…), paramètre du filtre (type, specialities,
 --            jobs, prestations, new, remote, athome, network, reimbursment_percentage), ou usage de
---            l'annuaire (recherche, tags, liste : pages vues ; defilement : événements scroll de
---            GA4, page de l'annuaire défilée jusqu'à 90 % de sa hauteur) ; vide = tous
+--            l'annuaire (page : pages vues ; recherche, tags : pages vues où la personne a tapé ou
+--            changé une recherche, ajouté un tag, voir 3. ; defilement : événements scroll de GA4,
+--            page de l'annuaire défilée jusqu'à 90 % de sa hauteur) ; vide = tous
 --   cle    : chemin de la fiche ou valeur du filtre (toujours remplie pour les filtres) ; vide = toutes
 --   detail : domaine du lien (clics) ; provenance de la vue (vues : recherche, tags, recherche_tags,
 --            liste, direct) ; « page » ou « arrivee » (filtres : choisi sur la page de l'annuaire, ou
@@ -84,11 +85,12 @@ evenements AS (
 --    vue juste avant dans la visite. Valeurs décodées (%C3%A9 → é, + → espace), séparées aux
 --    virgules ; type=Marques vaut les quatre catégories de produits ; type : seulement les 8 types
 --    de l'annuaire (une adresse avec une faute, comme « Applications et programme », est ignorée).
+--    Même chose pour le texte de la recherche (q=), tel quel.
 filtres AS (
-  SELECT *, LAG(valeurs) OVER (PARTITION BY user_pseudo_id, session, genre
-                               ORDER BY event_timestamp, batch_ordering_id, batch_page_id, batch_event_index) AS avant
+  SELECT *, LAG(valeurs) OVER visite AS avant, LAG(recherche) OVER visite AS recherche_avant
   FROM (
     SELECT *,
+      IF(genre = 'annuaire', NULLIF(REGEXP_EXTRACT(loc, r'[?&]q=([^&#]*)'), ''), NULL) AS recherche,
       IF(genre = 'annuaire', ARRAY(
         SELECT DISTINCT CONCAT(p.cle, '\t', x)
         FROM UNNEST(['type', 'specialities', 'jobs', 'prestations',
@@ -110,6 +112,8 @@ filtres AS (
     FROM evenements
     WHERE genre IS NOT NULL
   )
+  WINDOW visite AS (PARTITION BY user_pseudo_id, session, genre
+                    ORDER BY event_timestamp, batch_ordering_id, batch_page_id, batch_event_index)
 ),
 -- 3. Un fait par vue de fiche, par clic externe et par utilisation de filtre. Une utilisation = une
 --    valeur présente sur une page de l'annuaire et absente de la page de l'annuaire vue juste avant
@@ -124,9 +128,16 @@ faits AS (
         ARRAY(SELECT AS STRUCT 'filtre' AS g, SPLIT(v, '\t')[OFFSET(0)] AS a, SPLIT(v, '\t')[OFFSET(1)] AS b,
                                IF(f.avant IS NULL, 'arrivee', 'page') AS d, CAST(NULL AS STRING) AS titre, CAST(NULL AS INT64) AS ts
               FROM UNNEST(f.valeurs) AS v WHERE v NOT IN UNNEST(IFNULL(f.avant, []))),
-        -- usages de la page : une page avec recherche et tags compte pour les deux
+        -- usages de la page, seulement ceux faits par la personne sur l'annuaire : recherche tapée ou
+        -- changée, tag ajouté, par rapport à la page de l'annuaire vue juste avant dans la visite. Sur
+        -- la première page de l'annuaire de la visite, ils étaient déjà dans l'adresse en arrivant
+        -- (lien d'un menu, d'un e-mail…) : ils ne comptent pas. page : toute page de l'annuaire.
         ARRAY(SELECT AS STRUCT 'annuaire', u, CAST(NULL AS STRING), CAST(NULL AS STRING), CAST(NULL AS STRING), CAST(NULL AS INT64)
-              FROM UNNEST(IF(f.origine = 'recherche_tags', ['recherche', 'tags'], [f.origine])) AS u))
+              FROM UNNEST(['page',
+                IF(f.avant IS NOT NULL AND f.recherche IS NOT NULL AND f.recherche IS DISTINCT FROM f.recherche_avant, 'recherche', NULL),
+                IF(f.avant IS NOT NULL AND EXISTS(SELECT 1 FROM UNNEST(f.valeurs) AS v
+                                                  WHERE NOT STARTS_WITH(v, 'type\t') AND v NOT IN UNNEST(f.avant)), 'tags', NULL)]) AS u
+              WHERE u IS NOT NULL))
       WHEN 'defilement' THEN [STRUCT('annuaire' AS g, 'defilement' AS a, CAST(NULL AS STRING) AS b, CAST(NULL AS STRING) AS d,
                                      CAST(NULL AS STRING) AS titre, CAST(NULL AS INT64) AS ts)]
       ELSE [STRUCT(f.genre AS g, f.rubrique AS a, f.chemin AS b, CASE f.genre WHEN 'clic' THEN f.domaine WHEN 'vue' THEN f.origine END AS d,
