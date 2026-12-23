@@ -166,7 +166,7 @@
       title="Explications" aria-label="Explications">i</button></h2>
     <p class="aide repliee" id="aide-top" hidden>Fiches partenaires classées par nombre de vues sur la période, toutes provenances confondues.
       Couleurs : d’où vient la personne qui ouvre la fiche. <b>Recherche</b> : depuis l’annuaire, avec un texte tapé
-      dans la barre de recherche ; <b>Tags</b> : depuis l’annuaire, avec des tags du panneau de droite (spécialités,
+      dans la barre de recherche ; <b>Tags</b> : depuis l’annuaire, avec des tags (spécialités,
       « vous cherchez un.e », prestations, options) ; <b>Recherche + tags</b> : les deux ; <b>Liste sans recherche ni
       tag</b> : depuis l’annuaire, sans recherche ni tag (onglets de type et champ « Où ? » compris), que la personne
       ait fait défiler la page ou non ;
@@ -184,7 +184,7 @@
       type=Compléments alimentaires, puis type=Compléments alimentaires et Soins &amp; protections, compte une utilisation de
       chacun. Garder un filtre en tapant une recherche, en changeant de page ou en revenant d’une fiche ne compte pas ; le
       retirer puis le remettre compte à nouveau. L’onglet Marques compte pour ses quatre catégories.
-      <b>Dont choisies sur la page</b> : filtres choisis sur l’annuaire même (onglets, panneau de droite), sans ceux déjà
+      <b>Dont choisies sur la page</b> : filtres choisis sur l’annuaire même (onglets, tags), sans ceux déjà
       présents dans l’adresse en arrivant sur l’annuaire (lien d’un menu, d’un e-mail, d’une autre page…).
       Personnes : personnes distinctes ayant utilisé la valeur.
       <b>Différence avec la tuile « Personnes qui utilisent les tags »</b> : ici, chaque ajout de valeur compte, onglets
@@ -426,7 +426,7 @@ function dessinerTuiles() {
   const usages = [
     { cle: 'recherche', couleur: 'var(--recherche)', titre: 'font une recherche dans la barre',
       unite: ['page vue avec une recherche', 'pages vues avec une recherche'] },
-    { cle: 'tags', couleur: 'var(--tags)', titre: 'utilisent les tags du panneau de droite',
+    { cle: 'tags', couleur: 'var(--tags)', titre: 'utilisent les tags',
       unite: ['page vue avec des tags', 'pages vues avec des tags'] },
     { cle: 'defilement', titre: 'font défiler la page jusqu’en bas (scroll à 90&nbsp;%)',
       unite: ['défilement jusqu’à 90&nbsp;%', 'défilements jusqu’à 90&nbsp;%'] },

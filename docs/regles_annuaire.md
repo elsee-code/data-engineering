@@ -37,7 +37,7 @@ Eglantine le 21 décembre 2026 (voir [`decisions.md`](decisions.md)).
   | Provenance | Page précédente |
   |---|---|
   | Recherche | l'annuaire, avec un texte tapé dans la barre de recherche (`q=`) |
-  | Tags | l'annuaire, avec au moins un tag du panneau de droite : `specialities`, `jobs`, `prestations`, `new`, `remote`, `athome`, `network`, `reimbursment_percentage` |
+  | Tags | l'annuaire, avec au moins un tag : `specialities`, `jobs`, `prestations`, `new`, `remote`, `athome`, `network`, `reimbursment_percentage` |
   | Recherche + tags | l'annuaire, avec les deux |
   | Liste sans recherche ni tag | l'annuaire, sans recherche ni tag, avec ou sans onglet de type (`type=`) ou champ « Où ? » (`geo…`). On ne sait pas si la personne a fait défiler la page avant de cliquer : sur 60 jours, 43 % de ces vues viennent d'une personne qui avait fait défiler l'annuaire jusqu'à 90 % plus tôt dans la visite. D'où le nom « Liste » et non « Scroll » (choix d'Eglantine, 23 déc.). |
   | Direct | une autre page, ou aucune : Google, e-mail, autre page du site, réseaux sociaux, adresse tapée… |

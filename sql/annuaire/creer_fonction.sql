@@ -55,7 +55,7 @@ evenements AS (
     REGEXP_EXTRACT(chemin, r'^/([^/]+)/') AS rubrique,
     -- Usage de l'annuaire : celui de la page de l'annuaire elle-même, ou, pour une fiche, celui de la
     -- page d'où vient la personne (page précédente selon GA4 : juste, même si la fiche est ouverte
-    -- dans un nouvel onglet). recherche = texte tapé dans la barre (q=) ; tags = panneau de droite
+    -- dans un nouvel onglet). recherche = texte tapé dans la barre (q=) ; tags = tags
     -- (spécialités, « vous cherchez un.e », prestations, options) ; recherche_tags = les deux ;
     -- liste = ni l'un ni l'autre (liste affichée, onglets de type et champ « Où ? » compris ; on ne
     -- sait pas si la personne a fait défiler) ;
