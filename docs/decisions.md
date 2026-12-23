@@ -19,7 +19,7 @@ l'historique Git : journal complet, brief initial et comptes rendus des étapes
 | 4. Alertes | Écrites et testées hors ligne ; installation du déclencheur à confirmer (section 6 de [`deploiement_apps_script.md`](deploiement_apps_script.md)) |
 | 5. Documentation | Faite (8 oct.) : [`README`](../README.md), [`regles.md`](regles.md), tri du dépôt |
 | Recette | À faire (voir ci-dessous) |
-| Annuaire (tableau de bord) | Fonction `elsee_funnel.annuaire` à jour (23 déc. : usage de l'annuaire, provenance des vues) ; `Code.gs` et `Page.html` à recoller dans Apps Script |
+| Annuaire (tableau de bord) | Fonction `elsee_funnel.annuaire` à jour (23 déc. : défilement GA4 à 90 %, case « Liste sans recherche ni tag ») ; `Code.gs` et `Page.html` à recoller dans Apps Script |
 
 ## Questions ouvertes
 
@@ -59,8 +59,11 @@ Le plus récent en haut.
     1 140 personnes sur 2 431 (47 %) du 24 oct. au 22 déc. ;
   - barres des fiches : la case jaune devient « Liste sans recherche ni tag » (même calcul),
     car seules 43 % de ces vues suivent un défilement à 90 % ; la couper en deux a été écarté.
-  Les autres lignes de la fonction ne changent pas. Fonction à remplacer avec l'accord
-  d'Eglantine, puis `Code.gs` et `Page.html` à recoller.
+  Les autres lignes de la fonction ne changent pas. Fonction remplacée avec l'accord
+  d'Eglantine (identique à la requête testée, 6 665 lignes sur le 24 oct. – 22 déc.) ;
+  `Code.gs` et `Page.html` à recoller. 4 personnes ont un défilement de l'annuaire sans page
+  vue de l'annuaire (onglet ouvert avant l'accord sur les cookies, ou avant le début de
+  l'historique) : gardées parmi les personnes venues sur l'annuaire.
 
 - **Annuaire : usage de l'annuaire et provenance des vues de fiches** (demande d'Eglantine :
   savoir si la barre de recherche, les tags et la liste servent). Choix d'Eglantine :
