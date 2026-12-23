@@ -123,7 +123,14 @@ utilisés.
 - **Tuiles** : sur l'annuaire, personnes qui font une recherche, qui utilisent les tags, qui
   parcourent la liste (avec leur part des personnes venues sur l'annuaire) ; puis vues des
   fiches, clics vers les sites partenaires (avec la part des personnes venues sur une fiche
-  qui ont cliqué), utilisations de filtres. Courbe jour par jour au survol.
+  qui ont cliqué), utilisations de filtres (avec la part des onglets de type et celle des
+  tags). Courbe jour par jour au survol.
+- **Tags (tuile) et utilisations de filtres, la différence** : la tuile « Personnes qui
+  utilisent les tags » compte des personnes, sans les onglets de type, et compte aussi des tags
+  déjà présents dans l'adresse en arrivant ; « Utilisations de filtres » compte chaque valeur
+  ajoutée (voir 4.), onglets de type compris (les trois quarts des utilisations).
+- **Explications** : celles des 10 fiches les plus vues et des filtres sont repliées derrière
+  un petit « i » à côté du titre ; un clic les déplie.
 - **Provenance des vues** : barre en couleurs pour toute la rubrique choisie, pour chacune des
   10 fiches les plus vues (longueur = vues) et pour chaque résultat de la recherche (toute la
   largeur = vues de la fiche, détail chiffré en cliquant sur la ligne). Chiffres au survol.

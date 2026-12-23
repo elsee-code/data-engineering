@@ -66,6 +66,11 @@ Le plus récent en haut.
   parcouru la liste. Toutes les lignes déjà renvoyées par la fonction restent identiques.
   Fonction (avec la simplification du 22 déc.) à remplacer avec l'accord d'Eglantine, puis
   `Code.gs` et `Page.html` à recoller. Règles : [`regles_annuaire.md`](regles_annuaire.md).
+- **Annuaire : explications repliées et tuile des filtres précisée** (demande d'Eglantine).
+  Les longues explications des 10 fiches et des filtres se déplient avec un petit « i ». La
+  tuile « Utilisations de filtres (onglets de type et tags) » donne la part de chacun, pour la
+  distinguer de la tuile « Personnes qui utilisent les tags » (différence expliquée sous le
+  « i » des filtres).
 
 ### 22 décembre 2026
 
