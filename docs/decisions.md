@@ -51,6 +51,10 @@ Le plus récent en haut.
 
 ### 28 décembre 2026
 
+- **Annuaire : part de chaque comportement** (demande d'Eglantine : les nombres seuls ne
+  suffisent pas). Dans le tableau de conversion, la colonne Personnes devient « Part des
+  personnes venues » : le pourcentage des personnes venues sur l'annuaire, avec leur nombre.
+  Page seulement.
 - **Annuaire : chiffres du haut sur une rangée** (demande d'Eglantine). Les trois tuiles
   (défilement, vues des fiches, clics) sont alignées sur une rangée de même largeur et hauteur,
   avec une étiquette Annuaire ou Fiches partenaires ; le « i » est dans la tuile défilement ; le

@@ -175,7 +175,8 @@ recherche ni tag 1 234 (38 %, 11 %).
   (retirée le 23 déc. à la demande d'Eglantine) : les utilisations se lisent valeur par valeur
   dans la partie Filtres.
 - **Recherche, tags et conversion** : sous les tuiles, le tableau décrit en 5., avec la ligne
-  « Toutes » (somme des quatre).
+  « Toutes » (somme des quatre). Pour chaque ligne, la part des personnes venues sur l'annuaire
+  (et leur nombre), puis les deux taux.
 - **Tags (tableau de conversion) et utilisations de filtres, la différence** : le tableau compte
   des personnes, sans les onglets de type, et seulement les tags qu'elles ont ajoutés ; la
   partie Filtres compte chaque valeur ajoutée (voir 4.), onglets de type compris.

@@ -110,7 +110,7 @@
   table.liste .nom a:hover { text-decoration: underline; }
   table.liste .nom .petit { display: block; font-size: 11.5px; color: var(--gris); }
   table.liste .n .petit { display: block; font-size: 11.5px; color: var(--gris); }
-  #conversion table { max-width: 760px; }
+  #conversion table { max-width: 940px; }
   #conversion tr.total td { font-weight: 600; border-top: 1px solid var(--trait); }
   td.barre { width: 42%; min-width: 160px; }
   .barre-cadre { display: flex; align-items: center; gap: 8px; }
@@ -454,10 +454,10 @@ function dessinerConversion() {
     `<span class="petit">${pluriel(n, 'personne', 'personnes')}</span></td>`;
   const zone = document.getElementById('conversion');
   if (!total.venus) { zone.innerHTML = '<div class="vide">Personne n’est venu sur l’annuaire sur la période.</div>'; return; }
-  zone.innerHTML = '<table class="liste"><thead><tr><th>Ce que la personne a fait sur l’annuaire</th><th class="n">Personnes</th>' +
+  zone.innerHTML = '<table class="liste"><thead><tr><th>Ce que la personne a fait sur l’annuaire</th><th class="n">Part des personnes venues</th>' +
     '<th class="n">Ouvrent une fiche depuis l’annuaire</th><th class="n">Cliquent vers un site partenaire</th></tr></thead><tbody>' +
     lignes.concat([total]).map((l, i) => `<tr${i === lignes.length ? ' class="total"' : ''}><td>${l.libelle}</td>` +
-      `<td class="n">${nombre(l.venus)}</td>${taux(l.fiche, l.venus)}${taux(l.clic, l.venus)}</tr>`).join('') +
+      `${taux(l.venus, total.venus)}${taux(l.fiche, l.venus)}${taux(l.clic, l.venus)}</tr>`).join('') +
     '</tbody></table>';
 }
 
