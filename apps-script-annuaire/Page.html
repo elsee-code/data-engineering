@@ -67,9 +67,13 @@
   .aide { font-size: 12.5px; color: var(--doux); margin: 0 0 10px; max-width: 900px; line-height: 1.45; }
 
   /* Tuiles */
-  .tuiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
-  .tuile { border: 1px solid var(--trait); border-radius: 10px; padding: 12px 14px 8px; }
+  /* les trois chiffres clés sur une rangée, à hauteur égale, courbes alignées en bas */
+  .tuiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  @media (max-width: 860px) { .tuiles { grid-template-columns: 1fr; } }
+  .tuile { display: flex; flex-direction: column; border: 1px solid var(--trait); border-radius: 10px; padding: 12px 14px 8px; }
+  .tuile .etiquette { font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--gris); margin-bottom: 2px; }
   .tuile .titre { font-size: 13px; color: var(--doux); }
+  .tuile .courbe { margin-top: auto; }
   .tuile .valeur { font-size: 28px; font-weight: 650; margin: 2px 0 0; }
   .tuile .sous { font-size: 12.5px; color: var(--doux); }
   .tuile svg { display: block; width: 100%; height: 46px; margin-top: 6px; overflow: visible; }
@@ -79,8 +83,7 @@
   }
   button.info[aria-expanded="true"] { background: var(--texte); color: #fff; border-color: var(--texte); }
   .aide.repliee { background: var(--fond-2); border-radius: 8px; padding: 10px 12px; }
-  .rangee { font-size: 12.5px; font-weight: 600; color: var(--doux); margin: 0 0 6px; }
-  .tuiles + .rangee { margin-top: 16px; }
+  .tuiles + .aide { margin-top: 10px; }
   .pastille { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
 
   /* Provenance des vues : barres en segments (2 px d'écart entre segments) */
@@ -107,25 +110,8 @@
   table.liste .nom a:hover { text-decoration: underline; }
   table.liste .nom .petit { display: block; font-size: 11.5px; color: var(--gris); }
   table.liste .n .petit { display: block; font-size: 11.5px; color: var(--gris); }
-  .conv { display: grid; grid-template-columns: minmax(170px, 220px) 1fr 1fr; gap: 14px 28px; max-width: 1000px; align-items: center; }
-  .conv .tete { font-size: 12px; font-weight: 600; color: var(--doux); }
-  .conv .tete .petit { display: block; font-weight: 400; color: var(--gris); }
-  .conv .groupe { font-size: 14px; }
-  .conv .groupe .petit { display: block; font-size: 12px; color: var(--gris); margin-left: 16px; }
-  .taux { display: flex; align-items: center; gap: 10px; }
-  .taux .piste { position: relative; flex: 1; height: 20px; background: var(--piste); border-radius: 4px; }
-  .taux .plein { height: 100%; border-radius: 0 4px 4px 0; min-width: 2px; }
-  .taux .repere { position: absolute; top: -4px; bottom: -4px; width: 0; border-left: 2px dashed var(--doux); }
-  .taux .valeur { width: 100px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  @media (max-width: 720px) {
-    .conv { grid-template-columns: 1fr 1fr; gap: 6px 16px; }
-    .conv > :first-child { display: none; }
-    .conv .groupe { grid-column: 1 / -1; margin-top: 10px; }
-    .taux .valeur { width: 70px; }
-  }
-  .taux .valeur b { font-size: 16px; }
-  .taux .valeur .petit { display: block; font-size: 11.5px; color: var(--gris); }
-  .trait-repere { display: inline-block; width: 0; height: 11px; border-left: 2px dashed var(--doux); margin: 0 5px 0 2px; vertical-align: -1px; }
+  #conversion table { max-width: 760px; }
+  #conversion tr.total td { font-weight: 600; border-top: 1px solid var(--trait); }
   td.barre { width: 42%; min-width: 160px; }
   .barre-cadre { display: flex; align-items: center; gap: 8px; }
   .barre-piste { flex: 1; height: 14px; }
@@ -175,13 +161,9 @@
   <div id="attente">Calcul en cours…</div>
 
   <section>
-    <h3 class="rangee">Sur l’annuaire<button type="button" class="info" aria-expanded="false"
-      aria-controls="aide-usages" title="Explications" aria-label="Explications">i</button></h3>
-    <p class="aide repliee" id="aide-usages" hidden>Défilement : la personne atteint 90 % de la page de l’annuaire
-      (seul niveau mesuré par GA4). Recherche et tags : voir le tableau plus bas.</p>
-    <div class="tuiles" id="tuiles-annuaire"></div>
-    <h3 class="rangee">Fiches partenaires</h3>
     <div class="tuiles" id="tuiles"></div>
+    <p class="aide repliee" id="aide-usages" hidden>Défilement : la personne atteint 90 % de la page de l’annuaire
+      (seul niveau mesuré par GA4). Vues et clics : toutes les personnes, venues de l’annuaire ou non.</p>
   </section>
 
   <section>
@@ -446,53 +428,42 @@ function dessinerTuiles() {
   courbes.length = 0;
   // personnes venues sur l'annuaire : le total du tableau de conversion, pour avoir le même partout
   const venus = etat.donnees.conversion.reduce((n, c) => n + c[1], 0);
-  const t = totaux.defilement || { vues: 0, personnes: 0 };
-  document.getElementById('tuiles-annuaire').innerHTML =
-    tuile('Personnes qui font défiler la page jusqu’en bas (scroll à 90&nbsp;%)', t.personnes,
-      (venus ? `${Math.round((t.personnes / venus) * 100)} % des ${pluriel(venus, 'personne venue', 'personnes venues')} sur l’annuaire · ` : '') +
-        pluriel(t.vues, 'défilement jusqu’à 90&nbsp;%', 'défilements jusqu’à 90&nbsp;%'),
-      series.defilement, 'personnes', ['personne', 'personnes']);
-
+  const d = totaux.defilement || { vues: 0, personnes: 0 };
   const f = totaux.fiches || { vues: 0, personnes: 0, clics: 0, personnesClic: 0 };
+  const info = '<button type="button" class="info" aria-expanded="false" aria-controls="aide-usages" title="Explications" aria-label="Explications">i</button>';
   document.getElementById('tuiles').innerHTML =
-    tuile('Vues des fiches partenaires', f.vues, pluriel(f.personnes, 'personne', 'personnes'), series.fiches, 'vues', ['vue', 'vues']) +
-    tuile('Clics vers les sites partenaires', f.clics, pluriel(f.personnesClic, 'personne', 'personnes') +
-      (f.personnes ? ` (${Math.round((f.personnesClic / f.personnes) * 100)} % des personnes venues sur une fiche)` : ''),
+    tuile('Annuaire', 'Font défiler la page jusqu’en bas' + info, d.personnes,
+      (venus ? `${Math.round((d.personnes / venus) * 100)} % des ${pluriel(venus, 'personne venue', 'personnes venues')} sur l’annuaire` : 'personnes'),
+      series.defilement, 'personnes', ['personne', 'personnes']) +
+    tuile('Fiches partenaires', 'Vues des fiches', f.vues, pluriel(f.personnes, 'personne', 'personnes'), series.fiches, 'vues', ['vue', 'vues']) +
+    tuile('Fiches partenaires', 'Clics vers les sites partenaires', f.clics, pluriel(f.personnesClic, 'personne', 'personnes') +
+      (f.personnes ? ` · ${Math.round((f.personnesClic / f.personnes) * 100)} % des personnes venues sur une fiche` : ''),
       series.fiches, 'clics', ['clic', 'clics']);
 }
 
-// Une ligne par comportement sur l'annuaire (chaque personne dans une seule) : deux taux, à la
-// même échelle (0 à 100 %), et un trait repère pour l'ensemble des personnes venues.
+// Une ligne par comportement sur l'annuaire (chaque personne dans une seule), puis le total.
 function dessinerConversion() {
-  const lignes = [['recherche', 'Recherche seulement', 'var(--recherche)'], ['recherche_tags', 'Recherche et tags', 'var(--recherche-tags)'],
-    ['tags', 'Tags seulement', 'var(--tags)'], ['aucun', 'Ni recherche ni tag', 'var(--liste)']].map(([cle, libelle, couleur]) => {
+  const lignes = [['recherche', 'Recherche seulement'], ['tags', 'Tags seulement'], ['recherche_tags', 'Recherche et tags'],
+    ['aucun', 'Ni recherche ni tag']].map(([cle, libelle]) => {
     const [, venus, fiche, clic] = etat.donnees.conversion.find((c) => c[0] === cle) || [cle, 0, 0, 0];
-    return { libelle, couleur, venus, fiche, clic };
+    return { libelle, venus, fiche, clic };
   });
-  const total = lignes.reduce((t, l) => ({ venus: t.venus + l.venus, fiche: t.fiche + l.fiche, clic: t.clic + l.clic }), { venus: 0, fiche: 0, clic: 0 });
+  const total = lignes.reduce((t, l) => ({ libelle: 'Toutes', venus: t.venus + l.venus, fiche: t.fiche + l.fiche, clic: t.clic + l.clic }),
+    { venus: 0, fiche: 0, clic: 0 });
+  const taux = (n, sur) => `<td class="n"><b>${sur ? Math.round((n / sur) * 100) + '&nbsp;%' : '–'}</b>` +
+    `<span class="petit">${pluriel(n, 'personne', 'personnes')}</span></td>`;
   const zone = document.getElementById('conversion');
   if (!total.venus) { zone.innerHTML = '<div class="vide">Personne n’est venu sur l’annuaire sur la période.</div>'; return; }
-  const pc = (n, sur) => (sur ? Math.round((n / sur) * 100) : 0);
-  const taux = (l, champ, action) => {
-    const p = pc(l[champ], l.venus);
-    return `<div class="taux" data-bulle="${echapper(`${l.libelle} : ${nombre(l[champ])} sur ${pluriel(l.venus, 'personne', 'personnes')} ${action} (${p} %)`)}">` +
-      `<div class="piste"><div class="plein" style="width:${p}%;background:${l.couleur}"></div>` +
-      `<span class="repere" style="left:${pc(total[champ], total.venus)}%"></span></div>` +
-      `<div class="valeur"><b>${l.venus ? p + '&nbsp;%' : '–'}</b><span class="petit">${pluriel(l[champ], 'personne', 'personnes')}</span></div></div>`;
-  };
-  const tete = (titre, champ) => `<div class="tete">${titre}<span class="petit"><span class="trait-repere"></span>toutes les personnes : ` +
-    `${pc(total[champ], total.venus)}&nbsp;% (${nombre(total[champ])} sur ${nombre(total.venus)})</span></div>`;
-  zone.innerHTML = '<div class="conv"><div></div>' +
-    tete('Ouvrent une fiche depuis l’annuaire', 'fiche') + tete('Cliquent vers un site partenaire', 'clic') +
-    lignes.map((l) => `<div class="groupe"><span class="pastille" style="background:${l.couleur}"></span>${l.libelle}` +
-      `<span class="petit">${pluriel(l.venus, 'personne', 'personnes')}</span></div>` +
-      taux(l, 'fiche', 'ouvrent une fiche depuis l’annuaire') + taux(l, 'clic', 'cliquent vers un site partenaire')).join('') +
-    '</div>';
+  zone.innerHTML = '<table class="liste"><thead><tr><th>Ce que la personne a fait sur l’annuaire</th><th class="n">Personnes</th>' +
+    '<th class="n">Ouvrent une fiche depuis l’annuaire</th><th class="n">Cliquent vers un site partenaire</th></tr></thead><tbody>' +
+    lignes.concat([total]).map((l, i) => `<tr${i === lignes.length ? ' class="total"' : ''}><td>${l.libelle}</td>` +
+      `<td class="n">${nombre(l.venus)}</td>${taux(l.fiche, l.venus)}${taux(l.clic, l.venus)}</tr>`).join('') +
+    '</tbody></table>';
 }
 
-const tuile = (titre, valeur, sous, serie, champ, unite) =>
-  `<div class="tuile"><div class="titre">${titre}</div><div class="valeur">${nombre(valeur)}</div>` +
-  `<div class="sous">${sous}</div>${courbe(serie || {}, champ, unite)}</div>`;
+const tuile = (etiquette, titre, valeur, sous, serie, champ, unite) =>
+  `<div class="tuile"><div class="etiquette">${etiquette}</div><div class="titre">${titre}</div><div class="valeur">${nombre(valeur)}</div>` +
+  `<div class="sous">${sous}</div><div class="courbe">${courbe(serie || {}, champ, unite)}</div></div>`;
 
 // Petite courbe jour par jour, avec une bulle au survol.
 function courbe(serie, champ, unite) {

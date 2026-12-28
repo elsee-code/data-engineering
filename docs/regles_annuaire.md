@@ -165,7 +165,8 @@ recherche ni tag 1 234 (38 %, 11 %).
   propriétaire du script (hello@elsee.care).
 - **Périodes** : hier, 7 jours, 28 jours (par défaut), mois en cours, mois précédent, période
   libre, ramenées aux jours disponibles. Mêmes règles que la page du tunnel.
-- **Tuiles** : sur l'annuaire, personnes qui font défiler la page jusqu'en bas (avec leur part
+- **Tuiles** : trois chiffres clés sur une même rangée, à hauteur égale (une colonne sur
+  téléphone), chacun avec une étiquette (Annuaire, Fiches partenaires) : personnes qui font défiler la page jusqu'en bas (avec leur part
   des personnes venues sur l'annuaire, le même total que le tableau de conversion) ; les tuiles
   recherche et tags sont retirées (28 déc., à la demande d'Eglantine : le tableau « Recherche,
   tags et conversion » les remplace) ; puis vues des
@@ -173,10 +174,8 @@ recherche ni tag 1 234 (38 %, 11 %).
   qui ont cliqué). Courbe jour par jour au survol. Pas de tuile « utilisations de filtres »
   (retirée le 23 déc. à la demande d'Eglantine) : les utilisations se lisent valeur par valeur
   dans la partie Filtres.
-- **Recherche, tags et conversion** : sous les tuiles, le calcul décrit en 5., en barres : une
-  ligne par comportement (couleurs des provenances : Recherche bleu, Recherche et tags orange,
-  Tags vert d'eau, Ni recherche ni tag jaune), deux taux à la même échelle de 0 à 100 % (fiche,
-  clic), un trait en pointillés pour l'ensemble des personnes venues. Chiffres au survol.
+- **Recherche, tags et conversion** : sous les tuiles, le tableau décrit en 5., avec la ligne
+  « Toutes » (somme des quatre).
 - **Tags (tableau de conversion) et utilisations de filtres, la différence** : le tableau compte
   des personnes, sans les onglets de type, et seulement les tags qu'elles ont ajoutés ; la
   partie Filtres compte chaque valeur ajoutée (voir 4.), onglets de type compris.
