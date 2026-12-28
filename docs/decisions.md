@@ -49,6 +49,12 @@ l'historique Git : journal complet, brief initial et comptes rendus des étapes
 
 Le plus récent en haut.
 
+### 28 décembre 2026
+
+- **Annuaire : top 10 global** (demande d'Eglantine). Bouton « Toutes les rubriques », affiché
+  d'abord : les 10 fiches les plus vues toutes rubriques confondues, avec la rubrique de chaque
+  fiche et la barre de provenance. Page seulement : la fonction BigQuery ne change pas.
+
 ### 23 décembre 2026
 
 - **Annuaire : code et explications simplifiés** (demande d'Eglantine : « pas trop compliqué »).

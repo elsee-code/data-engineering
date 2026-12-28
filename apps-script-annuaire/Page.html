@@ -229,7 +229,7 @@ const PROVENANCES = [
   { cle: 'direct', libelle: 'Direct (hors annuaire)', couleur: 'var(--direct)', texte: '#1a1a1a' },
 ];
 
-const etat = { serveur: null, periode: null, donnees: null, rubrique: 'praticiens', groupesOuverts: new Set(), ouverts: new Set(), demande: 0 };
+const etat = { serveur: null, periode: null, donnees: null, rubrique: 'toutes', groupesOuverts: new Set(), ouverts: new Set(), demande: 0 };
 
 // ---------------------------------------------------------------------------
 // Dates (chaînes AAAA-MM-JJ, calculs en UTC pour éviter les décalages)
@@ -520,8 +520,10 @@ const legende = () => '<div class="legende">' + PROVENANCES.map((p) =>
 
 function dessinerRubriques() {
   const { totaux } = etat.donnees;
-  document.getElementById('rubriques').innerHTML = RUBRIQUES.map((r) =>
-    `<button type="button" data-rubrique="${r.cle}" aria-pressed="${r.cle === etat.rubrique}">${r.libelle} · ${nombre((totaux[r.cle] || {}).vues || 0)} vues</button>`).join('');
+  // « toutes » : classement global ; son total est celui de toutes les fiches
+  document.getElementById('rubriques').innerHTML = [{ cle: 'toutes', libelle: 'Toutes les rubriques' }].concat(RUBRIQUES).map((r) =>
+    `<button type="button" data-rubrique="${r.cle}" aria-pressed="${r.cle === etat.rubrique}">${r.libelle} · ` +
+    `${nombre((totaux[r.cle === 'toutes' ? 'fiches' : r.cle] || {}).vues || 0)} vues</button>`).join('');
 }
 document.getElementById('rubriques').addEventListener('click', (ev) => {
   const b = ev.target.closest('button[data-rubrique]');
@@ -537,7 +539,8 @@ const barre = (v, max) =>
   `<span class="barre-valeur">${nombre(v)}</span></div>`;
 
 function dessinerTop() {
-  const toutes = etat.donnees.fiches.filter((f) => f.rubrique === etat.rubrique && f.vues > 0);
+  const global = etat.rubrique === 'toutes';
+  const toutes = etat.donnees.fiches.filter((f) => (global || f.rubrique === etat.rubrique) && f.vues > 0);
   const liste = toutes.slice().sort((a, b) => b.vues - a.vues || b.personnes - a.personnes || a.nom.localeCompare(b.nom)).slice(0, 10);
   const zone = document.getElementById('top');
   const resume = document.getElementById('resume');
@@ -550,12 +553,12 @@ function dessinerTop() {
   const somme = PROVENANCES.map((p, k) => toutes.reduce((a, f) => a + f.provenances[k], 0));
   const vuesRubrique = somme.reduce((a, b) => a + b, 0);
   const listeRubrique = parts(somme);
-  resume.innerHTML = `<h3>D’où viennent les ${pluriel(vuesRubrique, 'vue', 'vues')} des fiches ${echapper(NOM_RUBRIQUE[etat.rubrique])}</h3>` +
+  resume.innerHTML = `<h3>D’où viennent les ${pluriel(vuesRubrique, 'vue', 'vues')} ${global ? 'de toutes les fiches' : 'des fiches ' + echapper(NOM_RUBRIQUE[etat.rubrique])}</h3>` +
     `<div class="haute" role="img" aria-label="${echapper(nomAccessible(listeRubrique))}">${segments(listeRubrique, true)}</div>` + legende();
   const max = liste[0].vues;
   zone.innerHTML = '<table class="liste"><thead><tr><th class="rang">#</th><th>Partenaire</th><th>Vues, par provenance</th>' +
     '<th class="n">Personnes</th><th class="n">Clics externes</th></tr></thead><tbody>' +
-    liste.map((f, i) => `<tr><td class="rang">${i + 1}</td><td class="nom">${lienFiche(f)}<span class="petit">${echapper(f.chemin)}</span></td>` +
+    liste.map((f, i) => `<tr><td class="rang">${i + 1}</td><td class="nom">${lienFiche(f)}<span class="petit">${global ? NOM_RUBRIQUE[f.rubrique] + ' · ' : ''}${echapper(f.chemin)}</span></td>` +
       `<td class="barre">${pile(f, max)}</td><td class="n">${nombre(f.personnes)}</td><td class="n">${nombre(f.clics)}</td></tr>`).join('') +
     '</tbody></table>';
 }

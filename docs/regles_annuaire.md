@@ -26,8 +26,9 @@ Eglantine le 21 décembre 2026 (voir [`decisions.md`](decisions.md)).
 - **Nom du partenaire** : tiré du titre de la page vue en dernier sur la période, sans le
   texte commun à la rubrique (« | remboursé.e avec elsee… », « Elsee rembourse … (minimum
   50 %) »…) ; à défaut, le dernier segment du chemin.
-- **Les 10 fiches les plus vues** : un classement par rubrique, par nombre de vues (à
-  égalité : par personnes).
+- **Les 10 fiches les plus vues** : un classement de toutes les fiches (« Toutes les
+  rubriques », affiché d'abord) et un par rubrique, par nombre de vues (à égalité : par
+  personnes).
 
 - **Provenance d'une vue** (validée par Eglantine le 23 décembre 2026) : d'après la page
   d'où vient la personne, telle que GA4 l'enregistre (`page_referrer`). C'est la page où le
