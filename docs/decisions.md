@@ -51,6 +51,11 @@ Le plus récent en haut.
 
 ### 28 décembre 2026
 
+- **Annuaire : tuiles recherche et tags retirées** (demande d'Eglantine) : le tableau
+  « Recherche, tags et conversion » les remplace. Reste la tuile défilement, dont le
+  pourcentage se calcule sur le même total de personnes venues que le tableau (953 au lieu de
+  955 sur 28 jours : 2 personnes n'avaient qu'un défilement, sans page vue de l'annuaire).
+  Page seulement.
 - **Annuaire : tableau « Recherche, tags et conversion »** (demande d'Eglantine). Pour les
   personnes venues sur l'annuaire, rangées selon ce qu'elles y ont fait elles-mêmes (recherche
   seulement, tags seulement, les deux, aucun) : part qui ouvre une fiche depuis l'annuaire et

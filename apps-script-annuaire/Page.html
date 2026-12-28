@@ -158,11 +158,10 @@
   <div id="attente">Calcul en cours…</div>
 
   <section>
-    <h3 class="rangee">Sur l’annuaire : personnes qui…<button type="button" class="info" aria-expanded="false"
+    <h3 class="rangee">Sur l’annuaire<button type="button" class="info" aria-expanded="false"
       aria-controls="aide-usages" title="Explications" aria-label="Explications">i</button></h3>
-    <p class="aide repliee" id="aide-usages" hidden>Seul compte ce que la personne fait elle-même sur l’annuaire :
-      une recherche ou un tag déjà dans le lien d’arrivée (menu, e-mail…) ne compte pas. Défilement : la personne
-      atteint 90 % de la page (seul niveau mesuré par GA4). Une personne peut faire les trois.</p>
+    <p class="aide repliee" id="aide-usages" hidden>Défilement : la personne atteint 90 % de la page de l’annuaire
+      (seul niveau mesuré par GA4). Recherche et tags : voir le tableau plus bas.</p>
     <div class="tuiles" id="tuiles-annuaire"></div>
     <h3 class="rangee">Fiches partenaires</h3>
     <div class="tuiles" id="tuiles"></div>
@@ -428,23 +427,14 @@ function afficher(d) {
 function dessinerTuiles() {
   const { totaux, series } = etat.donnees;
   courbes.length = 0;
-  const venus = (totaux.annuaire || {}).personnes || 0;
-  const usages = [
-    { cle: 'recherche', couleur: 'var(--recherche)', titre: 'font une recherche dans la barre',
-      unite: ['modification de la recherche', 'modifications de la recherche'] },
-    { cle: 'tags', couleur: 'var(--tags)', titre: 'utilisent les tags',
-      unite: ['ajout de tags', 'ajouts de tags'] },
-    { cle: 'defilement', titre: 'font défiler la page jusqu’en bas (scroll à 90&nbsp;%)',
-      unite: ['défilement jusqu’à 90&nbsp;%', 'défilements jusqu’à 90&nbsp;%'] },
-  ];
-  document.getElementById('tuiles-annuaire').innerHTML = usages.map((u) => {
-    const t = totaux[u.cle] || { vues: 0, personnes: 0 };
-    const pastille = u.couleur ? `<span class="pastille" style="background:${u.couleur}"></span>` : '';
-    return tuile(`${pastille}Personnes qui ${u.titre}`, t.personnes,
+  // personnes venues sur l'annuaire : le total du tableau de conversion, pour avoir le même partout
+  const venus = etat.donnees.conversion.reduce((n, c) => n + c[1], 0);
+  const t = totaux.defilement || { vues: 0, personnes: 0 };
+  document.getElementById('tuiles-annuaire').innerHTML =
+    tuile('Personnes qui font défiler la page jusqu’en bas (scroll à 90&nbsp;%)', t.personnes,
       (venus ? `${Math.round((t.personnes / venus) * 100)} % des ${pluriel(venus, 'personne venue', 'personnes venues')} sur l’annuaire · ` : '') +
-        pluriel(t.vues, u.unite[0], u.unite[1]),
-      series[u.cle], 'personnes', ['personne', 'personnes']);
-  }).join('');
+        pluriel(t.vues, 'défilement jusqu’à 90&nbsp;%', 'défilements jusqu’à 90&nbsp;%'),
+      series.defilement, 'personnes', ['personne', 'personnes']);
 
   const f = totaux.fiches || { vues: 0, personnes: 0, clics: 0, personnesClic: 0 };
   document.getElementById('tuiles').innerHTML =

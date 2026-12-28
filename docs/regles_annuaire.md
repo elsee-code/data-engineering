@@ -165,18 +165,22 @@ recherche ni tag 1 234 (38 %, 11 %).
   propriétaire du script (hello@elsee.care).
 - **Périodes** : hier, 7 jours, 28 jours (par défaut), mois en cours, mois précédent, période
   libre, ramenées aux jours disponibles. Mêmes règles que la page du tunnel.
-- **Tuiles** : sur l'annuaire, personnes qui font une recherche, qui utilisent les tags, qui
-  font défiler la page jusqu'en bas (avec leur part des personnes venues sur l'annuaire) ; puis vues des
+- **Tuiles** : sur l'annuaire, personnes qui font défiler la page jusqu'en bas (avec leur part
+  des personnes venues sur l'annuaire, le même total que le tableau de conversion) ; les tuiles
+  recherche et tags sont retirées (28 déc., à la demande d'Eglantine : le tableau « Recherche,
+  tags et conversion » les remplace) ; puis vues des
   fiches, clics vers les sites partenaires (avec la part des personnes venues sur une fiche
   qui ont cliqué). Courbe jour par jour au survol. Pas de tuile « utilisations de filtres »
   (retirée le 23 déc. à la demande d'Eglantine) : les utilisations se lisent valeur par valeur
   dans la partie Filtres.
 - **Recherche, tags et conversion** : sous les tuiles, le tableau décrit en 5., avec la ligne
   « Toutes » (somme des quatre).
-- **Tags (tuile) et utilisations de filtres, la différence** : la tuile « Personnes qui
-  utilisent les tags » compte des personnes, sans les onglets de type, et compte aussi des tags
-  déjà présents dans l'adresse en arrivant ; la partie Filtres compte chaque valeur ajoutée
-  (voir 4.), onglets de type compris.
+- **Tags (tableau de conversion) et utilisations de filtres, la différence** : le tableau compte
+  des personnes, sans les onglets de type, et seulement les tags qu'elles ont ajoutés ; la
+  partie Filtres compte chaque valeur ajoutée (voir 4.), onglets de type compris.
+- **Tuiles et tableau de conversion** : les tuiles Vues et Clics comptent toutes les personnes,
+  passées par l'annuaire ou non ; le tableau, seulement celles venues sur l'annuaire (sur 28
+  jours au 27 déc. : 283 personnes cliquent, dont 174 venues sur l'annuaire).
 - **Explications** : celles des tuiles, de la conversion, des 10 fiches les plus vues et des filtres sont repliées derrière
   un petit « i » à côté du titre ; un clic les déplie.
 - **Provenance des vues** : barre en couleurs pour toute la rubrique choisie, pour chacune des
