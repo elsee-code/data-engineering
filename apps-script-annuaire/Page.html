@@ -170,8 +170,8 @@
     <h2>Recherche, tags et conversion<button type="button" class="info" aria-expanded="false"
       aria-controls="aide-conversion" title="Explications" aria-label="Explications">i</button></h2>
     <p class="aide repliee" id="aide-conversion" hidden>Chaque personne venue sur l’annuaire est dans une seule ligne,
-      selon ce qu’elle y a fait elle-même sur la période. Fiche : ouverte depuis l’annuaire. Clic : vers le site d’un
-      partenaire, depuis une fiche. Ce qui va avec la recherche ou les tags, pas forcément ce qu’ils provoquent.</p>
+      selon ce qu’elle y a fait elle-même sur la période. Fiche : ouverte depuis l’annuaire. Clic : part de ces
+      personnes qui cliquent ensuite vers le site d’un partenaire. Ce qui va avec la recherche ou les tags, pas forcément ce qu’ils provoquent.</p>
     <div id="conversion"></div>
   </section>
 
@@ -455,9 +455,9 @@ function dessinerConversion() {
   const zone = document.getElementById('conversion');
   if (!total.venus) { zone.innerHTML = '<div class="vide">Personne n’est venu sur l’annuaire sur la période.</div>'; return; }
   zone.innerHTML = '<table class="liste"><thead><tr><th>Ce que la personne a fait sur l’annuaire</th><th class="n">Part des personnes venues</th>' +
-    '<th class="n">Ouvrent une fiche depuis l’annuaire</th><th class="n">Cliquent vers un site partenaire</th></tr></thead><tbody>' +
+    '<th class="n">Ouvrent une fiche depuis l’annuaire</th><th class="n">Puis cliquent vers un site partenaire</th></tr></thead><tbody>' +
     lignes.concat([total]).map((l, i) => `<tr${i === lignes.length ? ' class="total"' : ''}><td>${l.libelle}</td>` +
-      `${taux(l.venus, total.venus)}${taux(l.fiche, l.venus)}${taux(l.clic, l.venus)}</tr>`).join('') +
+      `${taux(l.venus, total.venus)}${taux(l.fiche, l.venus)}${taux(l.clic, l.fiche)}</tr>`).join('') +
     '</tbody></table>';
 }
 

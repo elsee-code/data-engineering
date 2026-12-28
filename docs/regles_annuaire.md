@@ -148,8 +148,9 @@ Chaque personne venue sur l'annuaire (une page vue au moins) est rangée dans **
 ligne, selon ce qu'elle y a fait elle-même sur toute la période (même règle que les tuiles) :
 recherche seulement, tags seulement, recherche et tags, ni recherche ni tag. Pour chaque
 ligne : la part des personnes qui ont ouvert une fiche depuis l'annuaire (toute provenance
-sauf Direct), et la part de celles qui ont cliqué vers un site partenaire depuis une fiche
-(quelle que soit la façon dont elles sont arrivées sur la fiche). La fiche ou le clic peuvent
+sauf Direct), puis, **parmi elles**, la part qui a cliqué vers un site partenaire depuis une
+fiche (28 déc., à la demande d'Eglantine ; avant : part de toutes les personnes venues, clics
+de personnes arrivées directement sur une fiche compris). La fiche ou le clic peuvent
 venir avant ou après la recherche, dans la période.
 
 Ce tableau montre ce qui va avec la recherche ou les tags, pas ce qu'ils provoquent : une

@@ -17,8 +17,8 @@
 --            page de l'annuaire défilée jusqu'à 90 % de sa hauteur), ou, pour conversion, ce que la
 --            personne a fait sur l'annuaire (recherche, tags, recherche_tags, aucun) ; vide = tous
 --   cle    : chemin de la fiche ou valeur du filtre (toujours remplie pour les filtres) ; vide = toutes ;
---            conversion : venus (toutes), fiche (ont ouvert une fiche depuis l'annuaire), clic (ont
---            cliqué vers un site partenaire)
+--            conversion : venus (toutes), fiche (ont ouvert une fiche depuis l'annuaire), clic (parmi
+--            elles, ont cliqué vers un site partenaire)
 --   detail : domaine du lien (clics) ; provenance de la vue (vues : recherche, tags, recherche_tags,
 --            liste, direct) ; « page » ou « arrivee » (filtres : choisi sur la page de l'annuaire, ou
 --            déjà dans l'adresse en arrivant dessus) ; vide = tous
@@ -150,8 +150,8 @@ faits AS (
 ),
 -- 3 bis. Conversion, par personne sur toute la période : chaque personne venue sur l'annuaire est
 --    rangée selon ce qu'elle y a fait elle-même (recherche, tags, recherche_tags ou aucun) et compte
---    dans « venus », dans « fiche » si elle a ouvert une fiche depuis l'annuaire, dans « clic » si
---    elle a cliqué vers un site partenaire depuis une fiche. Ajouté aux faits sans les relire.
+--    dans « venus », dans « fiche » si elle a ouvert une fiche depuis l'annuaire, dans « clic » si,
+--    en plus, elle a cliqué vers un site partenaire depuis une fiche. Ajouté aux faits sans les relire.
 avec_conversion AS (
   SELECT jour, user_pseudo_id, x.*
   FROM (
@@ -169,7 +169,7 @@ avec_conversion AS (
     SELECT AS STRUCT 'conversion', CASE WHEN p_recherche AND p_tags THEN 'recherche_tags' WHEN p_recherche THEN 'recherche'
                                         WHEN p_tags THEN 'tags' ELSE 'aucun' END,
       e, CAST(NULL AS STRING), CAST(NULL AS STRING), CAST(NULL AS INT64)
-    FROM UNNEST(['venus', IF(p_fiche, 'fiche', NULL), IF(p_clic, 'clic', NULL)]) AS e WHERE e IS NOT NULL), []))) AS x
+    FROM UNNEST(['venus', IF(p_fiche, 'fiche', NULL), IF(p_fiche AND p_clic, 'clic', NULL)]) AS e WHERE e IS NOT NULL), []))) AS x
 ),
 -- 4. Tous les comptages en un seul passage : par fiche ou valeur de filtre, par domaine de lien,
 --    provenance de la vue ou origine du filtre, par rubrique, paramètre ou usage de l'annuaire, en

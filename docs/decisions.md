@@ -51,6 +51,12 @@ Le plus récent en haut.
 
 ### 28 décembre 2026
 
+- **Annuaire : clics rapportés aux personnes qui ouvrent une fiche** (demande d'Eglantine). Dans
+  le tableau de conversion, « Puis cliquent vers un site partenaire » = parmi les personnes qui
+  ont ouvert une fiche depuis l'annuaire, celles qui ont cliqué vers un partenaire. La fonction
+  ne compte plus que ces clics (sur 28 jours au 27 déc. : 157 personnes au lieu de 174, 36 % des
+  432 qui ouvrent une fiche) ; autres lignes inchangées. Fonction à remplacer avec l'accord
+  d'Eglantine.
 - **Annuaire : part de chaque comportement** (demande d'Eglantine : les nombres seuls ne
   suffisent pas). Dans le tableau de conversion, la colonne Personnes devient « Part des
   personnes venues » : le pourcentage des personnes venues sur l'annuaire, avec leur nombre.
