@@ -19,7 +19,7 @@ l'historique Git : journal complet, brief initial et comptes rendus des étapes
 | 4. Alertes | Écrites et testées hors ligne ; installation du déclencheur à confirmer (section 6 de [`deploiement_apps_script.md`](deploiement_apps_script.md)) |
 | 5. Documentation | Faite (8 oct.) : [`README`](../README.md), [`regles.md`](regles.md), tri du dépôt |
 | Recette | À faire (voir ci-dessous) |
-| Annuaire (tableau de bord) | Fonction `elsee_funnel.annuaire` à jour (23 déc. : recherche et tags = démarche de la personne, défilement à 90 %, code simplifié) ; `Code.gs` et `Page.html` à recoller dans Apps Script |
+| Annuaire (tableau de bord) | Fonction `elsee_funnel.annuaire` à jour (28 déc. : tableau « Recherche, tags et conversion ») ; `Code.gs` et `Page.html` à recoller dans Apps Script (top 10 global, conversion) |
 
 ## Questions ouvertes
 
@@ -56,7 +56,9 @@ Le plus récent en haut.
   seulement, tags seulement, les deux, aucun) : part qui ouvre une fiche depuis l'annuaire et
   part qui clique vers un site partenaire. Calculé dans la même fonction, sans relire l'export :
   12 lignes de plus (mesure « conversion »), toutes les autres inchangées ; même durée (environ
-  3 s sur 60 jours). Fonction à remplacer avec l'accord d'Eglantine.
+  3 s sur 60 jours). Fonction remplacée avec l'accord d'Eglantine : identique à la requête
+  testée (6 000 lignes, 29 oct. – 27 déc.). Reste à recoller `Code.gs` (VERSION_CALCUL 9) et
+  `Page.html` dans Apps Script.
 - **Annuaire : top 10 global** (demande d'Eglantine). Bouton « Toutes les rubriques », affiché
   d'abord : les 10 fiches les plus vues toutes rubriques confondues, avec la rubrique de chaque
   fiche et la barre de provenance. Page seulement : la fonction BigQuery ne change pas.
