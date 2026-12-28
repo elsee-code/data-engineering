@@ -106,6 +106,9 @@
   table.liste .nom a { color: var(--texte); text-decoration: none; }
   table.liste .nom a:hover { text-decoration: underline; }
   table.liste .nom .petit { display: block; font-size: 11.5px; color: var(--gris); }
+  table.liste .n .petit { display: block; font-size: 11.5px; color: var(--gris); }
+  #conversion table { max-width: 760px; }
+  #conversion tr.total td { font-weight: 600; border-top: 1px solid var(--trait); }
   td.barre { width: 42%; min-width: 160px; }
   .barre-cadre { display: flex; align-items: center; gap: 8px; }
   .barre-piste { flex: 1; height: 14px; }
@@ -163,6 +166,15 @@
     <div class="tuiles" id="tuiles-annuaire"></div>
     <h3 class="rangee">Fiches partenaires</h3>
     <div class="tuiles" id="tuiles"></div>
+  </section>
+
+  <section>
+    <h2>Recherche, tags et conversion<button type="button" class="info" aria-expanded="false"
+      aria-controls="aide-conversion" title="Explications" aria-label="Explications">i</button></h2>
+    <p class="aide repliee" id="aide-conversion" hidden>Chaque personne venue sur l’annuaire est dans une seule ligne,
+      selon ce qu’elle y a fait elle-même sur la période. Fiche : ouverte depuis l’annuaire. Clic : vers le site d’un
+      partenaire, depuis une fiche. Ce qui va avec la recherche ou les tags, pas forcément ce qu’ils provoquent.</p>
+    <div id="conversion"></div>
   </section>
 
   <section>
@@ -403,9 +415,10 @@ function afficher(d) {
     if (jour === null) totaux[categorie] = t;
     else (series[categorie] = series[categorie] || {})[jour] = t;
   }
-  etat.donnees = { fiches, liens, filtres: d.filtres, totaux, series };
+  etat.donnees = { fiches, liens, filtres: d.filtres, totaux, series, conversion: d.conversion || [] };
   document.getElementById('main').classList.remove('chargement');
   dessinerTuiles();
+  dessinerConversion();
   dessinerRubriques();
   dessinerTop();
   dessinerFiltres();
@@ -439,6 +452,26 @@ function dessinerTuiles() {
     tuile('Clics vers les sites partenaires', f.clics, pluriel(f.personnesClic, 'personne', 'personnes') +
       (f.personnes ? ` (${Math.round((f.personnesClic / f.personnes) * 100)} % des personnes venues sur une fiche)` : ''),
       series.fiches, 'clics', ['clic', 'clics']);
+}
+
+// Une ligne par comportement sur l'annuaire (chaque personne dans une seule), puis le total.
+function dessinerConversion() {
+  const lignes = [['recherche', 'Recherche seulement'], ['tags', 'Tags seulement'], ['recherche_tags', 'Recherche et tags'],
+    ['aucun', 'Ni recherche ni tag']].map(([cle, libelle]) => {
+    const [, venus, fiche, clic] = etat.donnees.conversion.find((c) => c[0] === cle) || [cle, 0, 0, 0];
+    return { libelle, venus, fiche, clic };
+  });
+  const total = lignes.reduce((t, l) => ({ libelle: 'Toutes', venus: t.venus + l.venus, fiche: t.fiche + l.fiche, clic: t.clic + l.clic }),
+    { venus: 0, fiche: 0, clic: 0 });
+  const taux = (n, sur) => `<td class="n"><b>${sur ? Math.round((n / sur) * 100) + '&nbsp;%' : '–'}</b>` +
+    `<span class="petit">${pluriel(n, 'personne', 'personnes')}</span></td>`;
+  const zone = document.getElementById('conversion');
+  if (!total.venus) { zone.innerHTML = '<div class="vide">Personne n’est venu sur l’annuaire sur la période.</div>'; return; }
+  zone.innerHTML = '<table class="liste"><thead><tr><th>Ce que la personne a fait sur l’annuaire</th><th class="n">Personnes</th>' +
+    '<th class="n">Ouvrent une fiche depuis l’annuaire</th><th class="n">Cliquent vers un site partenaire</th></tr></thead><tbody>' +
+    lignes.concat([total]).map((l, i) => `<tr${i === lignes.length ? ' class="total"' : ''}><td>${l.libelle}</td>` +
+      `<td class="n">${nombre(l.venus)}</td>${taux(l.fiche, l.venus)}${taux(l.clic, l.venus)}</tr>`).join('') +
+    '</tbody></table>';
 }
 
 const tuile = (titre, valeur, sous, serie, champ, unite) =>

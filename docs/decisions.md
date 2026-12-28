@@ -51,6 +51,12 @@ Le plus récent en haut.
 
 ### 28 décembre 2026
 
+- **Annuaire : tableau « Recherche, tags et conversion »** (demande d'Eglantine). Pour les
+  personnes venues sur l'annuaire, rangées selon ce qu'elles y ont fait elles-mêmes (recherche
+  seulement, tags seulement, les deux, aucun) : part qui ouvre une fiche depuis l'annuaire et
+  part qui clique vers un site partenaire. Calculé dans la même fonction, sans relire l'export :
+  12 lignes de plus (mesure « conversion »), toutes les autres inchangées ; même durée (environ
+  3 s sur 60 jours). Fonction à remplacer avec l'accord d'Eglantine.
 - **Annuaire : top 10 global** (demande d'Eglantine). Bouton « Toutes les rubriques », affiché
   d'abord : les 10 fiches les plus vues toutes rubriques confondues, avec la rubrique de chaque
   fiche et la barre de provenance. Page seulement : la fonction BigQuery ne change pas.

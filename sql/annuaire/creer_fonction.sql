@@ -8,13 +8,17 @@
 -- Lignes renvoyées (mesure, groupe, cle, detail, jour, nombre, personnes, nom) : les comptages tels
 -- quels, mis en forme pour la page par Code.gs (mettreEnForme_).
 --   mesure : vue (page vue d'une fiche), clic (clic vers un lien externe depuis une fiche),
---            filtre (utilisation d'un filtre de l'annuaire), annuaire (usage de l'annuaire)
+--            filtre (utilisation d'un filtre de l'annuaire), annuaire (usage de l'annuaire),
+--            conversion (personnes venues sur l'annuaire, voir 3 bis.)
 --   groupe : rubrique de la fiche (praticiens, marques…), paramètre du filtre (type, specialities,
 --            jobs, prestations, new, remote, athome, network, reimbursment_percentage), ou usage de
 --            l'annuaire (page : pages vues ; recherche, tags : pages vues où la personne a tapé ou
 --            changé une recherche, ajouté un tag, voir 3. ; defilement : événements scroll de GA4,
---            page de l'annuaire défilée jusqu'à 90 % de sa hauteur) ; vide = tous
---   cle    : chemin de la fiche ou valeur du filtre (toujours remplie pour les filtres) ; vide = toutes
+--            page de l'annuaire défilée jusqu'à 90 % de sa hauteur), ou, pour conversion, ce que la
+--            personne a fait sur l'annuaire (recherche, tags, recherche_tags, aucun) ; vide = tous
+--   cle    : chemin de la fiche ou valeur du filtre (toujours remplie pour les filtres) ; vide = toutes ;
+--            conversion : venus (toutes), fiche (ont ouvert une fiche depuis l'annuaire), clic (ont
+--            cliqué vers un site partenaire)
 --   detail : domaine du lien (clics) ; provenance de la vue (vues : recherche, tags, recherche_tags,
 --            liste, direct) ; « page » ou « arrivee » (filtres : choisi sur la page de l'annuaire, ou
 --            déjà dans l'adresse en arrivant dessus) ; vide = tous
@@ -144,24 +148,49 @@ faits AS (
                    IF(f.genre = 'vue', f.titre, NULL) AS titre, f.event_timestamp AS ts)]
     END) AS x
 ),
+-- 3 bis. Conversion, par personne sur toute la période : chaque personne venue sur l'annuaire est
+--    rangée selon ce qu'elle y a fait elle-même (recherche, tags, recherche_tags ou aucun) et compte
+--    dans « venus », dans « fiche » si elle a ouvert une fiche depuis l'annuaire, dans « clic » si
+--    elle a cliqué vers un site partenaire depuis une fiche. Ajouté aux faits sans les relire.
+avec_conversion AS (
+  SELECT jour, user_pseudo_id, x.*
+  FROM (
+    SELECT *,
+      LOGICAL_OR(g = 'annuaire' AND a = 'page') OVER personne AS p_venue,
+      LOGICAL_OR(g = 'annuaire' AND a = 'recherche') OVER personne AS p_recherche,
+      LOGICAL_OR(g = 'annuaire' AND a = 'tags') OVER personne AS p_tags,
+      LOGICAL_OR(g = 'vue' AND d != 'direct') OVER personne AS p_fiche,
+      LOGICAL_OR(g = 'clic') OVER personne AS p_clic,
+      ROW_NUMBER() OVER personne AS n
+    FROM faits
+    WINDOW personne AS (PARTITION BY user_pseudo_id)
+  ),
+  UNNEST(ARRAY_CONCAT([STRUCT(g, a, b, d, titre, ts)], IF(n = 1 AND p_venue, ARRAY(
+    SELECT AS STRUCT 'conversion', CASE WHEN p_recherche AND p_tags THEN 'recherche_tags' WHEN p_recherche THEN 'recherche'
+                                        WHEN p_tags THEN 'tags' ELSE 'aucun' END,
+      e, CAST(NULL AS STRING), CAST(NULL AS STRING), CAST(NULL AS INT64)
+    FROM UNNEST(['venus', IF(p_fiche, 'fiche', NULL), IF(p_clic, 'clic', NULL)]) AS e WHERE e IS NOT NULL), []))) AS x
+),
 -- 4. Tous les comptages en un seul passage : par fiche ou valeur de filtre, par domaine de lien,
 --    provenance de la vue ou origine du filtre, par rubrique, paramètre ou usage de l'annuaire, en
 --    tout, et par jour (en tout ; par usage pour l'annuaire)
 comptes AS (
   SELECT g, a, b, d, jour, COUNT(*) AS nombre, COUNT(DISTINCT user_pseudo_id) AS personnes,
     ARRAY_AGG(titre IGNORE NULLS ORDER BY ts DESC LIMIT 1)[SAFE_OFFSET(0)] AS titre
-  FROM faits
+  FROM avec_conversion
   GROUP BY GROUPING SETS ((g, a, b), (g, a, b, d), (g, a), (g), (g, jour), (g, a, jour))
   -- annuaire : ni cle ni detail (lignes en double) ; filtres : seulement par valeur (la page n'en
-  -- montre pas de total) ; vues et clics : pas de total par rubrique et par jour
+  -- montre pas de total) ; conversion : par groupe et cle seulement ; vues et clics : pas de total
+  -- par rubrique et par jour
   HAVING CASE g WHEN 'annuaire' THEN GROUPING(b) = 1
+                WHEN 'conversion' THEN GROUPING(b) = 0 AND GROUPING(d) = 1 AND GROUPING(jour) = 1
                 WHEN 'filtre' THEN GROUPING(b) = 0
                 ELSE GROUPING(a) = 1 OR GROUPING(jour) = 1 END
 )
 -- 5. Nom du partenaire : titre de la dernière page vue de la fiche, sans le texte commun à la
 --    rubrique ; à défaut, le dernier segment du chemin
 SELECT g AS mesure, a AS groupe, b AS cle, d AS detail, jour, nombre, personnes,
-  IF(g != 'filtre' AND b IS NOT NULL AND d IS NULL, COALESCE(NULLIF(TRIM(CASE a
+  IF(g IN ('vue', 'clic') AND b IS NOT NULL AND d IS NULL, COALESCE(NULLIF(TRIM(CASE a
       WHEN 'praticiens' THEN REGEXP_EXTRACT(titre, r'^(.*?)\s*\|\s*rembours')
       WHEN 'marques' THEN REGEXP_EXTRACT(titre, r'(?i)^Elsee rembourse\s+(.*?)\s*\(minimum')
       WHEN 'programme' THEN REGEXP_EXTRACT(titre, r'(?i)^Remboursement\s+(.*?)\s+avec elsee')

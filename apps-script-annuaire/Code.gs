@@ -19,7 +19,7 @@ const FUSEAU = 'Europe/Paris';
 const DUREE_CACHE_ETAT = 15 * 60; // secondes
 const DUREE_CACHE_ANNUAIRE = 6 * 60 * 60; // le maximum permis par CacheService
 const PERIODE_MAX_JOURS = 400;
-const VERSION_CALCUL = '8'; // à changer quand la fonction BigQuery change : vide le cache
+const VERSION_CALCUL = '9'; // à changer quand la fonction BigQuery change : vide le cache
 
 /** Page d'accueil de l'application web. */
 function doGet() {
@@ -108,13 +108,17 @@ function mettreEnForme_(lignes) {
   const filtres = {};
   const totaux = {};
   const liens = [];
+  const conversion = {};
   const ligne = (table, cle, vide) => (table[cle] = table[cle] || vide.slice());
   for (const l of lignes) {
     const [mesure, groupe, cle, detail, jour] = l;
     const nombre = Number(l[5]);
     const personnes = Number(l[6]);
     const clic = mesure === 'clic';
-    if (mesure === 'annuaire') {
+    if (mesure === 'conversion') {
+      // personnes venues sur l'annuaire, selon ce qu'elles y ont fait : venues, fiche, clic
+      ligne(conversion, groupe, [groupe, 0, 0, 0])[['venus', 'fiche', 'clic'].indexOf(cle) + 1] = personnes;
+    } else if (mesure === 'annuaire') {
       // usages de l'annuaire ; sans usage : seules les personnes de toute la période servent
       if (groupe === null && jour !== null) continue;
       ligne(totaux, (groupe || 'annuaire') + '|' + jour, [groupe || 'annuaire', jour, groupe ? nombre : null, personnes, null, null]);
@@ -138,7 +142,8 @@ function mettreEnForme_(lignes) {
       if (!clic || f[2] === null) f[2] = l[7]; // le nom vient de la vue (à défaut, du chemin)
     }
   }
-  return { fiches: Object.values(fiches), liens: liens, filtres: Object.values(filtres), totaux: Object.values(totaux) };
+  return { fiches: Object.values(fiches), liens: liens, filtres: Object.values(filtres), totaux: Object.values(totaux),
+    conversion: Object.values(conversion) };
 }
 
 /**

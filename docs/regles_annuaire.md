@@ -142,6 +142,23 @@ utilisés.
 - Une recherche présente dans un lien (quelques e-mails) compte comme une recherche : une
   quinzaine de personnes sur 60 jours.
 
+### Recherche, tags et conversion
+
+Chaque personne venue sur l'annuaire (une page vue au moins) est rangée dans **une seule**
+ligne, selon ce qu'elle y a fait elle-même sur toute la période (même règle que les tuiles) :
+recherche seulement, tags seulement, recherche et tags, ni recherche ni tag. Pour chaque
+ligne : la part des personnes qui ont ouvert une fiche depuis l'annuaire (toute provenance
+sauf Direct), et la part de celles qui ont cliqué vers un site partenaire depuis une fiche
+(quelle que soit la façon dont elles sont arrivées sur la fiche). La fiche ou le clic peuvent
+venir avant ou après la recherche, dans la période.
+
+Ce tableau montre ce qui va avec la recherche ou les tags, pas ce qu'ils provoquent : une
+personne qui cherche sait souvent déjà ce qu'elle veut.
+
+Sur 60 jours (29 oct. – 27 déc.), 2 330 personnes : recherche seulement 639 (67 % ouvrent une
+fiche, 29 % cliquent), tags seulement 143 (64 %, 31 %), recherche et tags 314 (79 %, 49 %), ni
+recherche ni tag 1 234 (38 %, 11 %).
+
 ## 6. La page
 
 - **Accès** : comptes @elsee.care seulement ; la page interroge BigQuery avec le compte
@@ -154,11 +171,13 @@ utilisés.
   qui ont cliqué). Courbe jour par jour au survol. Pas de tuile « utilisations de filtres »
   (retirée le 23 déc. à la demande d'Eglantine) : les utilisations se lisent valeur par valeur
   dans la partie Filtres.
+- **Recherche, tags et conversion** : sous les tuiles, le tableau décrit en 5., avec la ligne
+  « Toutes » (somme des quatre).
 - **Tags (tuile) et utilisations de filtres, la différence** : la tuile « Personnes qui
   utilisent les tags » compte des personnes, sans les onglets de type, et compte aussi des tags
   déjà présents dans l'adresse en arrivant ; la partie Filtres compte chaque valeur ajoutée
   (voir 4.), onglets de type compris.
-- **Explications** : celles des 10 fiches les plus vues et des filtres sont repliées derrière
+- **Explications** : celles des tuiles, de la conversion, des 10 fiches les plus vues et des filtres sont repliées derrière
   un petit « i » à côté du titre ; un clic les déplie.
 - **Provenance des vues** : barre en couleurs pour toute la rubrique choisie, pour chacune des
   10 fiches les plus vues (longueur = vues) et pour chaque résultat de la recherche (toute la
