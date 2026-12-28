@@ -173,8 +173,10 @@ recherche ni tag 1 234 (38 %, 11 %).
   qui ont cliqué). Courbe jour par jour au survol. Pas de tuile « utilisations de filtres »
   (retirée le 23 déc. à la demande d'Eglantine) : les utilisations se lisent valeur par valeur
   dans la partie Filtres.
-- **Recherche, tags et conversion** : sous les tuiles, le tableau décrit en 5., avec la ligne
-  « Toutes » (somme des quatre).
+- **Recherche, tags et conversion** : sous les tuiles, le calcul décrit en 5., en barres : une
+  ligne par comportement (couleurs des provenances : Recherche bleu, Recherche et tags orange,
+  Tags vert d'eau, Ni recherche ni tag jaune), deux taux à la même échelle de 0 à 100 % (fiche,
+  clic), un trait en pointillés pour l'ensemble des personnes venues. Chiffres au survol.
 - **Tags (tableau de conversion) et utilisations de filtres, la différence** : le tableau compte
   des personnes, sans les onglets de type, et seulement les tags qu'elles ont ajoutés ; la
   partie Filtres compte chaque valeur ajoutée (voir 4.), onglets de type compris.

@@ -51,6 +51,10 @@ Le plus récent en haut.
 
 ### 28 décembre 2026
 
+- **Annuaire : conversion en barres** (demande d'Eglantine : « un visuel plus sympa »). Le
+  tableau devient deux colonnes de barres (ouvrent une fiche, cliquent), une ligne par
+  comportement avec la couleur de sa provenance, et un trait repère pour toutes les personnes.
+  Page seulement.
 - **Annuaire : tuiles recherche et tags retirées** (demande d'Eglantine) : le tableau
   « Recherche, tags et conversion » les remplace. Reste la tuile défilement, dont le
   pourcentage se calcule sur le même total de personnes venues que le tableau (953 au lieu de
